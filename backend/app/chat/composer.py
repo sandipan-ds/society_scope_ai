@@ -8,14 +8,26 @@ orchestrator.
 """
 from __future__ import annotations
 
+from app.chat import llm
 from app.prompts import templates
 from app.retrieval.search import RetrievedChunk
 
 
 def compose_public(question: str, chunks: list[RetrievedChunk]) -> str:
-    """Grounded public answer from retrieved chunks (deterministic)."""
+    """Grounded public answer from retrieved chunks.
+
+    When an LLM is configured, it rephrases the retrieved context into a
+    natural answer under a strict grounding prompt; the deterministic
+    extractor is the fallback when no LLM is configured or the call fails.
+    Citations always come from retrieval metadata, never from the LLM.
+    """
     if not chunks:
         return templates.MISSING_DOCUMENT_MESSAGE
+
+    if llm.is_configured():
+        answer = _compose_public_llm(question, chunks)
+        if answer:
+            return answer
 
     body = _extract_relevant_sentences(question, chunks)
     if not body:
@@ -23,6 +35,15 @@ def compose_public(question: str, chunks: list[RetrievedChunk]) -> str:
 
     sources = ", ".join(dict.fromkeys(c.title for c in chunks[:3]))
     return f"{body}\n\n(Source: {sources})"
+
+
+def _compose_public_llm(question: str, chunks: list[RetrievedChunk]) -> str | None:
+    context = "\n\n".join(f"[{c.title}]\n{c.text}" for c in chunks[:4])
+    messages = [
+        {"role": "system", "content": templates.PUBLIC_PROMPT_SYSTEM},
+        {"role": "user", "content": f"Question: {question}\n\nContext:\n{context}"},
+    ]
+    return llm.chat_completion(messages)
 
 
 def compose_private(question: str, sql_summary: str) -> str:
@@ -100,6 +121,17 @@ def _extract_relevant_sentences(
         return " ".join(sentences_of(chunks[0].text)[:max_sentences])
 
     scored.sort(key=lambda x: -x[0])
-    picked = scored[:max_sentences]
+    # Dedupe identical sentences — the same sentence can score from
+    # overlapping chunks and would otherwise be repeated in the answer.
+    seen: set[str] = set()
+    picked: list[tuple[int, int, int, str]] = []
+    for item in scored:
+        key = item[3].lower().strip()
+        if key in seen:
+            continue
+        seen.add(key)
+        picked.append(item)
+        if len(picked) == max_sentences:
+            break
     picked.sort(key=lambda x: (x[1], x[2]))  # document order
     return " ".join(sent for _, _, _, sent in picked)

@@ -37,6 +37,12 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "backend"))
 
+# Eval measures routing/refusal/scoping/citation behavior with deterministic
+# answers — never depend on an external LLM call.
+import os  # noqa: E402
+
+os.environ["LLM_ENABLED"] = "false"
+
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.main import app  # noqa: E402

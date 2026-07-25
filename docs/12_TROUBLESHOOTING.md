@@ -193,6 +193,91 @@ ingest → measure best-distances for eval queries → pick mid-gap → re-run
 
 ---
 
+## 2026-07-22 — Router refused a policy question containing "another resident's"
+
+### Symptom
+
+"What is the fine for parking in another resident's slot?" routed to
+**refused** — the `_OTHER_RESIDENT_PATTERNS` phrase `another resident`
+matched policy language straight from the parking policy.
+
+### Root cause
+
+The other-resident patterns treated the mere mention of "another resident"
+as a privacy violation, without checking whether account data was being
+requested. Similarly, "fine for ... another resident's slot" paired the word
+"fine" (an account noun) with the resident phrase.
+
+### Fix
+
+`backend/app/chat/router.py`: "another/other resident" now triggers a
+refusal only when it directly **possesses or follows an account-data term**
+("another resident's dues", "payment details of another resident"). Policy
+phrases ("another resident's allotted slot", "fine for parking in another
+resident's slot") no longer match. Guarded by eval cases pub-12 + una-04.
+
+### Lesson
+
+Refusal patterns must match *data requests*, not *topic words*. Any refusal
+rule that can fire on a phrase also needs a counter-example in the eval set
+taken from real document language.
+
+---
+
+## 2026-07-22 — Sample-docs corpus replaced by official PDFs
+
+### Symptom
+
+`data/sample_docs/` was deleted, but 12 document metadata rows and 422
+chunks still referenced the missing files; `uploads/33.pdf` duplicated
+`mah_housing_soc_rules/maharashtra.pdf`. New official PDFs in 4 folders were
+not ingested, so the bot answered from stale/incomplete content.
+
+### Fix
+
+- `scripts/purge_stale_docs.py` — removed every document whose source file
+  no longer exists (metadata + ingestion jobs + Chroma chunks).
+- `scripts/register_docs.py` — scans `soc_rules`, `mah_housing_soc_rules`,
+  `mins_of_meeting`, `notices`; registers + ingests new PDFs idempotently
+  (folder → document_type mapping, issue date from filename).
+- `scripts/measure_threshold.py` — re-measured `MAX_DISTANCE` on the new
+  399-chunk corpus: answerable ≤ 0.651, junk 0.674 → set 0.66.
+- Rebuilt the public eval section around the ACTUAL corpus (4 questions had
+  no source in the new PDFs and now correctly expect the safe fallback).
+
+### Lesson
+
+When the corpus changes, four things must move together: metadata, chunks,
+threshold, and eval expectations. The eval set must always reflect what the
+corpus really contains — a question with no source is a fallback test case,
+not a failure.
+
+---
+
+## 2026-07-22 — Flaky single-case eval failure after corpus re-ingestion (watch item)
+
+### Symptom
+
+`pub-08` ("What did the AGM decide about CCTV?") failed once in a full eval
+run with 0 citations, then passed in 3 subsequent full runs with identical
+code and data. Standalone retrieval for the query is deterministic
+(best distance 0.557 every time).
+
+### Assessment
+
+Root cause not confirmed. Retrieval and the composer are deterministic in
+isolation; the one-off failure happened in the first full eval run executed
+shortly after a bulk re-ingestion of 399 chunks. Suspected transient
+Chroma/HNSW behavior right after large writes in the same time window.
+
+### Action
+
+No code change. Watch item: if this recurs, investigate Chroma HNSW query
+behavior immediately after bulk inserts (possibly add a short settle delay
+or a collection reload after bulk ingestion in `scripts/register_docs.py`).
+
+---
+
 ## 2026-07-22 — Switched private data layer from SQLite to Excel workbook
 
 ### Symptom

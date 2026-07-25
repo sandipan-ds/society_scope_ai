@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from app.api import me_service
 from app.chat.private_query import PrivateIntent, parse
+from app.notify import send_email, send_sms
 from app.workbook import (
     get_fine_amount,
     get_fines,
@@ -53,10 +54,14 @@ def answer_private(query: str, flat_no: str) -> str:
         return _answer_fine_type(flat_no, parsed.fine_type, parsed.month)
     if parsed.intent is PrivateIntent.PAYMENT_STATUS:
         return _answer_payment_status(flat_no, parsed.month)
+    if parsed.intent is PrivateIntent.PAYMENT_HISTORY:
+        return _answer_payment_history(flat_no)
     if parsed.intent is PrivateIntent.ANY_FINE:
         return _answer_any_fine(flat_no, parsed.month)
     if parsed.intent is PrivateIntent.TOTAL_CHARGES:
         return _answer_total_charges(flat_no, parsed.month)
+    if parsed.intent is PrivateIntent.NOTIFY:
+        return _answer_notify(flat_no, parsed.channel)
     return private_summary(flat_no)
 
 
@@ -104,6 +109,41 @@ def _answer_payment_status(flat_no: str, month: int) -> str:
             f"received for {_mon(month)}; Rs {remaining:.0f} still due."
         )
     return f"Flat {flat_no}: no, the {_mon(month)} total due of Rs {charge.amount:.0f} is unpaid."
+
+
+def _answer_notify(flat_no: str, channel: str) -> str:
+    """Send the member their own account summary via their REGISTERED contact.
+
+    The recipient always comes from the workbook — never from the query text.
+    """
+    resident = get_resident_by_flat(flat_no)
+    if resident is None:
+        return "No resident record found."
+    summary = private_summary(flat_no)
+
+    if channel == "email":
+        if not resident.email:
+            return f"Flat {flat_no}: no registered email on record."
+        via = send_email(resident.email, "Society account summary", summary)
+        return f"Flat {flat_no}: sent your account summary to your registered email ({resident.email}) via {via}."
+
+    if not resident.phone:
+        return f"Flat {flat_no}: no registered phone on record."
+    via = send_sms(resident.phone, summary)
+    return f"Flat {flat_no}: sent your account summary to your registered phone ({resident.phone}) via {via}."
+
+
+def _answer_payment_history(flat_no: str) -> str:
+    payments = me_service.get_payments_for(flat_no)  # paid months, recent first
+    if not payments:
+        return f"Flat {flat_no}: no payments recorded yet."
+    total = sum(c.paid for c in payments)
+    items = ", ".join(f"{_mon(_month_key(c.charge_month))} Rs {c.paid:.0f}" for c in payments)
+    last = payments[0]
+    return (
+        f"Flat {flat_no}: {len(payments)} month(s) paid, total Rs {total:.0f} — {items}. "
+        f"Last payment: {_mon(_month_key(last.charge_month))} (Rs {last.paid:.0f})."
+    )
 
 
 def _answer_any_fine(flat_no: str, month: int | None) -> str:

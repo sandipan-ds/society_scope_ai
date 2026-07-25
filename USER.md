@@ -76,12 +76,30 @@ Pick any of the demo accounts below, type the password, click **Sign in**. Resid
 
 Use the chat panel on the right — signed in or not:
 
-- **Public questions** work anonymously: "What are the visitor timings?" — answers include source citations.
-- **Private questions** need a resident login: "What are my outstanding dues?" — answers come from your own workbook records only.
+- **Public questions** work anonymously: "What are the visitor timings?" — answers include source citations. When an LLM is configured (OpenRouter), public answers are phrased by the model under a strict grounding prompt; otherwise a deterministic extractor answers. Citations always come from retrieval, never from the model.
+- **Private questions** need a resident login: "What are my outstanding dues?" — answers come from your own workbook records only. Private data is never sent to the LLM.
 - **Hybrid questions** combine both: "What is my late fee and what rule defines it?"
 - **Refusals** are shown in red: try "Show my neighbor's dues" — the request is denied and audit-logged.
 
 The colored badge above each answer shows which route the query took (`public` / `private` / `hybrid` / `refused`).
+
+**Granular account questions** the bot understands (signed in):
+
+- "How much noise fine do I have this month?"
+- "What was my parking fine in the month of March?"
+- "Do I have any type of fine this month?"
+- "What are my total charges this month?" / "What are my total charges?"
+- "Was my total due in the month of Feb paid?" / "Did I pay my Jan charges?"
+- "Show my payment history" / "When did I last pay?"
+
+**Notifications** (signed in):
+
+- "Email me my dues" — sends your account summary to your registered email
+- "SMS me my fines" — sends it to your registered phone
+
+With no mail/SMS provider configured, messages are written to the dev outbox
+(`data/app_state/outbox.jsonl`) instead of being really sent — see
+`backend/.env.example` for SMTP/Twilio settings.
 
 ---
 
@@ -275,15 +293,23 @@ Invoke-RestMethod -Uri "http://localhost:8000/auth/login" -Method Post `
 | What | Where |
 |---|---|
 | Resident profiles, charges, fines, payments | `data/members_data/Housing_Society_Charges_and_Fines_Template_108_Residents.xlsx` |
+| Society rules & policies (PDFs) | `data/soc_rules/`, `data/mah_housing_soc_rules/` |
+| Meeting minutes (PDFs) | `data/mins_of_meeting/` |
+| Notices & circulars (PDFs) | `data/notices/` |
 | Admin accounts | `data/app_state/users.json` |
 | Society documents (metadata) | `data/app_state/documents.json` |
 | Ingestion jobs | `data/app_state/ingestion_jobs.json` |
 | Audit trail (logins, denials, queries) | `data/app_state/audit_logs.json` |
+| Notification outbox (dev) | `data/app_state/outbox.jsonl` |
 | Uploaded files | `data/uploads/` |
 | Vector embeddings | `data/chroma/` |
-| Backend config | `backend/.env` |
+| Backend config | `backend/.env` (+ repo-root `.env` for the shared LLM key) |
 | Demo console (login + chat) | `demo-login.html` (this repo root) |
 | Tests | `backend/tests/` |
+
+> Drop a new PDF into any of the four document folders and run
+> `python scripts/register_docs.py` — it registers and ingests only the new
+> files (safe to re-run).
 
 ---
 
@@ -310,7 +336,9 @@ Resident data lives in the workbook. Open it in Excel, edit the relevant sheet, 
 ## Privacy rules (enforced in code, not just prompts)
 
 - A resident can query **only their own** flat's records.
-- Asking "show me flat 302's dues" returns a **refusal** + an audit log entry.
+- Asking "show me flat 302's dues" — or "what was her parking fine?" — returns a **refusal** + an audit log entry.
+- Private account data is **never sent to the LLM** — only society-public document text is.
+- Notifications go only to the member's **own registered** email/phone from the workbook, never to a typed-in address.
 - Passwords are stored as **bcrypt hashes**, never plaintext.
 - The `DEV_PASSWORD_HASH:replace-on-first-login` placeholder exists only for demo seeding; production users get real hashes.
 - Unauthorized attempts are logged in `data/app_state/audit_logs.json`.

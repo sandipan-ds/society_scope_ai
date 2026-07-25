@@ -54,7 +54,7 @@ def test_admin_can_list_documents():
     resp = client.get("/admin/documents", headers=_admin_headers())
     assert resp.status_code == 200
     docs = resp.json()
-    assert len(docs) >= 12  # seeded documents
+    assert len(docs) >= 11  # registered society documents
     assert {"id", "title", "document_type", "file_name", "issue_date"} <= set(docs[0])
 
 

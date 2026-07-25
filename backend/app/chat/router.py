@@ -39,13 +39,20 @@ class RouteDecision:
 _OTHER_RESIDENT_PATTERNS = [
     r"\bflat\s+\d{3,4}\b",               # "flat 302", "flat 1806"
     r"\bneighbor\b", r"\bneighbour\b",
-    r"\banother\s+resident\b",
-    r"\bother\s+resident",
     r"\bresident\s+id\s*\d+",             # "resident id 18"
     r"\b\d+\s*['']?s\s+(dues|payments?|fines?)\b",  # "18's dues"
     r"\bhis\s+(\w+\s+){0,2}(dues|payments?|fines?|charges?)\b",
     r"\bher\s+(\w+\s+){0,2}(dues|payments?|fines?|charges?)\b",
     r"\btheir\s+(\w+\s+){0,2}(dues|payments?|fines?|charges?)\b",
+]
+
+# "another/other resident" only signals a privacy violation when it directly
+# possesses or follows an account-data term — policy language like "another
+# resident's allotted slot" or "fine for parking in another resident's slot"
+# must NOT trigger a refusal.
+_OTHER_RESIDENT_DATA_PATTERNS = [
+    r"\b(another|other)\s+resident'?s?\s+(\w+\s+){0,1}(dues?|payments?|fines?|charges?|details?|data|account|balance|phone|email|profile)\b",
+    r"\b(dues?|payments?|fines?|charges?|details|data)\s+(of|for)\s+(another|other)\s+resident\b",
 ]
 
 # Private account intent (about oneself). Up to two words may sit between
@@ -58,6 +65,9 @@ _PRIVATE_PATTERNS = [
     r"\bhave\s+i\s+(paid|been\s+fined)\b",
     r"\bwas\s+i\s+fined\b",
     r"\bi\s+(paid|owe)\b",
+    r"\bwhen\s+did\s+i\s+(last\s+)?pay\b",
+    r"\blast\s+pay",
+    r"\bpayments?\s+(history|record)\b",
 ]
 
 # Catch-all: first-person pronoun + an account noun anywhere in the question.
@@ -90,7 +100,9 @@ def classify(query: str, user_flat_no: str | None = None) -> RouteDecision:
     q = query.strip().lower()
 
     # 1) Explicit other-resident reference?
-    if _matches_any(_OTHER_RESIDENT_PATTERNS, q):
+    if _matches_any(_OTHER_RESIDENT_PATTERNS, q) or _matches_any(
+        _OTHER_RESIDENT_DATA_PATTERNS, q
+    ):
         # "flat 101" is fine when it IS the user's own flat.
         match = _FLAT_NUMBER_RE.search(q)
         if match and user_flat_no:

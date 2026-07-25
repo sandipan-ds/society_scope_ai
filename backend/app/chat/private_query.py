@@ -24,8 +24,10 @@ from enum import Enum
 class PrivateIntent(str, Enum):
     FINE_TYPE = "fine_type"            # specific fine type (+ optional month)
     PAYMENT_STATUS = "payment_status"  # was month X paid / did I pay month X
+    PAYMENT_HISTORY = "payment_history"  # payments made so far / last payment
     ANY_FINE = "any_fine"              # any/all fines (+ optional month)
     TOTAL_CHARGES = "total_charges"    # total charges for a month
+    NOTIFY = "notify"                  # email/SMS me my account summary
     SUMMARY = "summary"                # full account summary
 
 
@@ -34,6 +36,7 @@ class PrivateQuery:
     intent: PrivateIntent
     fine_type: str | None = None
     month: int | None = None  # 0-11, 2026
+    channel: str | None = None  # 'email' | 'sms' for NOTIFY
 
 
 _MONTH_NAMES = {
@@ -87,11 +90,29 @@ def _extract_fine_type(q: str) -> str | None:
     return None
 
 
+_ACCOUNT_NOUN_RE = re.compile(r"\b(dues?|fines?|charges?|payments?|status|summary|account|balance)\b")
+
+
+def _extract_channel(q: str) -> str | None:
+    """'email me my dues' -> 'email'; 'sms me my fines' -> 'sms'."""
+    if _ACCOUNT_NOUN_RE.search(q):
+        if re.search(r"\b(e-?mail|mail)\b", q):
+            return "email"
+        if re.search(r"\b(sms|text)\b", q):
+            return "sms"
+    return None
+
+
 def parse(query: str) -> PrivateQuery:
     q = query.strip().lower()
     fine_type = _extract_fine_type(q)
     month = _extract_month(q)
     has_fine_word = bool(_FINE_WORD_RE.search(q))
+
+    # 0) Notification request: "email me my dues", "sms me my fines"
+    channel = _extract_channel(q)
+    if channel is not None:
+        return PrivateQuery(PrivateIntent.NOTIFY, channel=channel)
 
     # 1) Specific fine type: "how much noise fine this month",
     #    "what was my parking fine in march", "was I fined for wrong parking"
@@ -102,6 +123,12 @@ def parse(query: str) -> PrivateQuery:
     #    "did I pay my jan charges", "have I paid march"
     if month is not None and re.search(r"\b(paid|pay|payment|settled|cleared)\b", q):
         return PrivateQuery(PrivateIntent.PAYMENT_STATUS, month=month)
+
+    # 2b) Payment history: "show my payment history", "when did I last pay?"
+    if re.search(r"\bpayments?\s+(history|record)\b", q) or re.search(
+        r"\bwhen\s+did\s+i\s+(last\s+)?pay\b", q
+    ):
+        return PrivateQuery(PrivateIntent.PAYMENT_HISTORY)
 
     # 3) Any/all fines: "do I have any type of fine this month", "show my fines"
     if has_fine_word and re.search(r"\b(any|all)\b", q):
