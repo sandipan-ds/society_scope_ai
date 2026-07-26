@@ -14,12 +14,13 @@ DEFAULT_TOP_K = 8
 
 # Cosine distance threshold: results farther than this are treated as
 # "weak retrieval" and trigger the safe-fallback path instead of an answer.
-# Measured on the full corpus (12 sample docs + Maharashtra Co-operative
-# Societies Act, 2026-07): eval queries with answers land at best-distance
-# <= 0.60, off-topic queries at >= 0.67 — 0.64 sits mid-gap. Re-measure
-# whenever the corpus, chunking, or embedding model changes (see
-# docs/12_TROUBLESHOOTING.md); data/eval_queries guards this boundary.
-MAX_DISTANCE = 0.64
+# Measured on the 2026-07 official PDF corpus (4 policy PDFs + Act + 3
+# minutes + 3 notices, 399 chunks): answerable eval queries land at
+# best-distance <= 0.651, the junk control query at 0.674 — 0.66 sits in
+# the gap. Re-measure whenever the corpus, chunking, or embedding model
+# changes (scripts/measure_threshold.py, docs/12_TROUBLESHOOTING.md);
+# data/eval_queries guards this boundary.
+MAX_DISTANCE = 0.66
 
 
 @dataclass
