@@ -254,6 +254,46 @@ not a failure.
 
 ---
 
+## 2026-07-22 — Payments sheet is a status tracker, not an amount ledger
+
+### Symptom
+
+After the workbook's Payments sheet was filled with `Paid`/`Unpaid` text,
+every resident appeared fully unpaid — the bot reported 12 months of dues
+for accounts that were actually settled through July.
+
+### Root cause
+
+The workbook layer read Payments cells as numeric amounts
+(`_as_float("Paid")` → 0.0), so every month computed as "0 paid < total →
+unpaid". The sheet's actual contract is: `Paid`/`Unpaid` text marks
+settlement status; `0`/blank means not yet due; a numeric amount is the
+legacy amount mode (>= total paid, > 0 partial).
+
+### Fix
+
+`backend/app/workbook/store.py`: added `_lookup_month_raw` +
+`_payment_cell_status` — status comes from the Payments sheet text first,
+with numeric fallback for amount-style entries. Fines inherit their month's
+status. The admin broadcast is now scoped to the CURRENT month (members
+whose current month is not marked paid) instead of "any unpaid month",
+which matched everyone because future months are always unpaid.
+
+### Verification
+
+Flat 603 now resolves correctly: Jan–Jun paid, Jul unpaid (Rs 3,500), June's
+Rs 1,500 property-damage fine settled. 77/77 pytest + 97/97 eval (private
+figures updated to the real sheet data). Live reminder email sent via Gmail
+SMTP to the flat-603 member.
+
+### Lesson
+
+The workbook is the source of truth — when its cell semantics change, the
+data layer must follow the sheet, not the other way around. Raw-cell reads
+beat type-coerced reads for status columns.
+
+---
+
 ## 2026-07-22 — Flaky single-case eval failure after corpus re-ingestion (watch item)
 
 ### Symptom

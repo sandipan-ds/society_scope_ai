@@ -176,31 +176,19 @@ class NotifyResult(BaseModel):
 
 @router.post("/notify/reminders", response_model=NotifyResult)
 def send_due_reminders(admin: WorkbookUser = AdminUser) -> NotifyResult:
-    """Email a dues reminder to every member with outstanding charges.
+    """Email a dues reminder to every member whose CURRENT month is unpaid.
 
-    Each member receives only THEIR OWN figures at THEIR OWN registered
-    email — no member's data is ever sent to another member.
+    Intended to run once before the month-end due date (the same logic runs
+    automatically via scripts/send_monthly_reminders.py on Windows Task
+    Scheduler). Each member receives only THEIR OWN figures at THEIR OWN
+    registered email.
     """
-    from app.api import me_service
-    from app.notify import send_email
+    from app.notify.reminders import current_month_unpaid, send_current_month_reminders
     from app.workbook import get_residents
 
-    sent, skipped = 0, 0
-    for resident in get_residents():
-        dues = me_service.get_dues_for(resident.flat_no)
-        if not dues:
-            skipped += 1
-            continue
-        total = sum(c.amount - c.paid for c in dues)
-        body = (
-            f"Dear {resident.resident_name},\n\n"
-            f"Your society account for flat {resident.flat_no} has outstanding "
-            f"charges of Rs {total:.0f}.\n"
-            "Please pay at the society office at the earliest.\n\n"
-            "— Society Committee"
-        )
-        send_email(resident.email, "Society maintenance due reminder", body)
-        sent += 1
+    result = send_current_month_reminders()
+    sent = len(result["sent"])
+    skipped = len(get_residents()) - len(current_month_unpaid())
 
     add_audit_log(admin.id, "notify_broadcast", f"due reminders sent={sent} skipped={skipped}")
     return NotifyResult(sent=sent, skipped=skipped, channel="email")

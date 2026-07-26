@@ -207,6 +207,49 @@ def _lookup_month_values(df: pd.DataFrame, flat_no: str) -> list[float]:
     return values
 
 
+def _lookup_month_raw(df: pd.DataFrame, flat_no: str) -> list:
+    """Return 12 raw cell values (text or number) — used for the Payments sheet,
+    whose cells may hold status text ('Paid'/'Unpaid') instead of amounts."""
+    flat = flat_no.lstrip("0")
+    row = df[df["Flat No."].apply(_normalize_flat).str.lstrip("0") == flat]
+    if row.empty:
+        return [0] * 12
+    row = row.iloc[0]
+    return [row.get(label) for label in MONTH_LABELS]
+
+
+def _payment_cell_status(value, month_total: float) -> tuple[str, float]:
+    """Map a Payments-sheet cell to (status, paid_amount).
+
+    The Payments sheet is the paid/unpaid tracker:
+      - "Paid"            -> paid (settled for the month total, fines included)
+      - "Unpaid"/blank/0  -> unpaid
+      - numeric amount    -> legacy amount mode: >= total paid, > 0 partial
+    """
+    if isinstance(value, str):
+        v = value.strip().lower()
+        if v == "paid":
+            return "paid", round(month_total, 2)
+        if v in ("unpaid", "pending", ""):
+            return "unpaid", 0.0
+        try:
+            value = float(v.replace(",", ""))
+        except ValueError:
+            return "unpaid", 0.0
+    paid = _as_float(value)
+    if month_total > 0 and paid >= month_total:
+        return "paid", round(paid, 2)
+    if paid > 0:
+        return "partial", round(paid, 2)
+    return "unpaid", 0.0
+
+
+def _month_payment_statuses(flat_no: str, month_totals: list[float]) -> list[tuple[str, float]]:
+    """(status, paid_amount) for each of the 12 months, from the Payments sheet."""
+    raw = _lookup_month_raw(_get_payments_df(), flat_no)
+    return [_payment_cell_status(raw[i], month_totals[i]) for i in range(12)]
+
+
 def _maintenance_base_amount(flat_no: str) -> float:
     """The base recurring charge before fines.
 
@@ -220,13 +263,10 @@ def _maintenance_base_amount(flat_no: str) -> float:
 def get_fines(flat_no: str) -> list[Fine]:
     """Return all fine rows for a flat, derived from monthly fine sheets.
 
-    Payment status: a fine counts as paid when the month's payment covers the
-    full month total (base + all fines that month). Payments are tracked per
-    month in the Payments sheet, not per fine, so all fines in a month share
-    the month's settlement status.
+    Payment status comes from the Payments sheet: a fine counts as paid when
+    its month is marked settled ("Paid" / full amount) there.
     """
     base = _maintenance_base_amount(flat_no)
-    payments = _lookup_month_values(_get_payments_df(), flat_no)
 
     fine_amounts: dict[str, list[float]] = {}
     month_fine_totals = [0.0] * 12
@@ -236,27 +276,32 @@ def get_fines(flat_no: str) -> list[Fine]:
         for i, amount in enumerate(values):
             month_fine_totals[i] += amount
 
+    month_totals = [round(base + month_fine_totals[i], 2) for i in range(12)]
+    statuses = _month_payment_statuses(flat_no, month_totals)
+
     fines: list[Fine] = []
     for fine_type, _sheet_name in FINE_SHEETS:
         for i, amount in enumerate(fine_amounts[fine_type]):
             if amount <= 0:
                 continue
-            month_total = round(base + month_fine_totals[i], 2)
-            status = "paid" if payments[i] >= month_total else "unpaid"
             fines.append(
                 Fine(
                     fine_type=fine_type,
                     description=f"{fine_type.replace('_', ' ').title()} fine",
                     amount=amount,
                     fine_date=date(2026, i + 1, 1),
-                    status=status,
+                    status="paid" if statuses[i][0] == "paid" else "unpaid",
                 )
             )
     return fines
 
 
 def get_monthly_charges(flat_no: str) -> list[MonthlyCharge]:
-    """Return monthly charge rows for a flat, combining base maintenance + fines."""
+    """Return monthly charge rows for a flat, combining base maintenance + fines.
+
+    Month total = base + fines (same as the workbook's Total Charges formula);
+    paid/unpaid status comes from the Payments sheet.
+    """
     base = _maintenance_base_amount(flat_no)
     fine_values = {i: 0.0 for i in range(12)}
     for fine_type, sheet_name in FINE_SHEETS:
@@ -264,22 +309,17 @@ def get_monthly_charges(flat_no: str) -> list[MonthlyCharge]:
         for i, amount in enumerate(_lookup_month_values(df, flat_no)):
             fine_values[i] += amount
 
-    payments = _lookup_month_values(_get_payments_df(), flat_no)
+    month_totals = [round(base + fine_values[i], 2) for i in range(12)]
+    statuses = _month_payment_statuses(flat_no, month_totals)
+
     charges = []
     for i, label in enumerate(MONTH_LABELS):
-        total = round(base + fine_values[i], 2)
-        paid = round(payments[i], 2)
-        if paid >= total:
-            status = "paid"
-        elif paid > 0:
-            status = "partial"
-        else:
-            status = "unpaid"
+        status, paid = statuses[i]
         charges.append(
             MonthlyCharge(
                 charge_year=2026,
                 charge_month=MONTH_ORDER[i],
-                amount=total,
+                amount=month_totals[i],
                 paid=paid,
                 status=status,
                 remarks=None,

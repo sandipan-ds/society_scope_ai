@@ -130,7 +130,7 @@ def test_private_dues_scoped_to_user():
     body = _ask("What are my outstanding dues?", token)
     assert body["route_type"] == "private"
     assert "101" in body["answer"]
-    assert "42000" in body["answer"] or "42,000" in body["answer"]
+    assert "17500" in body["answer"] or "17,500" in body["answer"]
     assert body["citations"] == []  # workbook answers never get fake citations
 
 
@@ -197,7 +197,7 @@ def test_granular_total_charges_this_month():
     assert body["route_type"] == "private"
     assert "104" in body["answer"]
     assert "3500" in body["answer"]
-    assert "unpaid" in body["answer"].lower()
+    assert "paid" in body["answer"].lower()
 
 
 def test_granular_payment_status_paid_month():

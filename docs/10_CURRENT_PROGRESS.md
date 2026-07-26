@@ -83,7 +83,7 @@ Status markers used here:
 | Residents | ✅ | 108 flats in workbook (`Residents` sheet) |
 | Maintenance charges | ✅ | Base ₹3,500/month, formula-driven total including fines |
 | Fines | ✅ | Six fine sheets: parking, waste, pet, noise, property_damage, miscellaneous |
-| Payments | ✅ | `Payments` sheet tracks amount paid per month per flat |
+| Payments | ✅ | `Payments` sheet is the paid/unpaid tracker per month: `Paid`/`Unpaid` text, `0` = not yet due; numeric amounts also supported (legacy amount mode) |
 | Admin seed users | ✅ | `admin1@society.in`, `admin2@society.in` migrated to `data/app_state/users.json` |
 
 ### Phase 4 — RAG and ingestion
@@ -114,7 +114,8 @@ Status markers used here:
 | Public answer flow | ✅ | `app/chat/orchestrator.py` + `composer.py` — LLM-phrased grounded answers (OpenRouter) with deterministic extractor fallback; safe fallback on weak/empty retrieval |
 | LLM integration | ✅ | `app/chat/llm.py` — OpenRouter (OpenAI-compatible) client; used ONLY for public answers; private data never sent; key read from repo-root `.env` |
 | Private answer flow | ✅ | `app/chat/private_context.py` + `private_query.py` — scoped workbook answers; granular intents: fine type × month, any-fine, total charges, payment status, payment history, notify |
-| Notifications | ✅ | `app/notify/service.py` — email/SMS with SMTP/Twilio providers + dev outbox default; member self-service chat intents ("email me my dues"); admin broadcast `POST /admin/notify/reminders`; **Gmail SMTP verified live** (real test email delivered 2026-07-22) |
+| Notifications | ✅ | `app/notify/service.py` + `app/notify/reminders.py` — email/SMS with SMTP/Twilio providers + dev outbox default; member self-service chat intents ("email me my dues"); admin broadcast `POST /admin/notify/reminders` scoped to current-month unpaid; **Gmail SMTP live** (July reminders delivered to flats 603 + 702) |
+| Scheduled monthly reminders | ✅ | `scripts/send_monthly_reminders.py` (+ `--dry-run`) registered as Windows task `SocietyDuesReminder` — 25th monthly 10:00 AM, logged to `data/app_state/monthly_reminders.log`; setup script `scripts/setup_monthly_reminder_task.ps1` |
 | Hybrid answer flow | ✅ | Workbook summary + retrieved policy chunks, clearly separated ("Your account:" / "Society rule:") |
 | Refusal handling | ✅ | Deterministic refusal for other-resident/flat references + login-required refusal for anonymous private queries; audit-logged |
 | Citation formatting | ✅ | Document-backed answers return `{document_id, title, document_type, issue_date}`; workbook answers never get fake citations |

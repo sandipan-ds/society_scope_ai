@@ -54,7 +54,7 @@ def test_email_me_my_dues_sends_to_own_email():
     entry = entries[-1]
     assert entry["channel"] == "email"
     assert entry["to"] == RESIDENT_104_EMAIL
-    assert "33800" in entry["body"]  # flat 104 outstanding total
+    assert "19500" in entry["body"]  # flat 104 outstanding total
 
 
 def test_sms_me_my_fines_sends_to_own_phone():
@@ -74,7 +74,7 @@ def test_sms_me_my_fines_sends_to_own_phone():
     entry = entries[-1]
     assert entry["channel"] == "sms"
     assert entry["to"] == resident.phone
-    assert "800" in entry["body"]  # flat 104 unpaid fines total
+    assert "500" in entry["body"]  # flat 104 unpaid fines total
 
 
 def test_notify_requires_login():
@@ -89,19 +89,30 @@ def test_notify_requires_login():
 
 
 def test_admin_broadcast_sends_per_member_reminders():
-    from app.workbook import get_dues, get_residents
+    """Broadcast is scoped to the CURRENT month: only members whose current
+    month's charge is not marked paid in the Payments sheet get a reminder."""
+    from datetime import date
 
-    expected = sum(1 for r in get_residents() if get_dues(r.flat_no))
+    from app.workbook import get_month_charge, get_residents
+
+    month_idx = date.today().month - 1
+    expected_flats = {
+        r.flat_no
+        for r in get_residents()
+        if (c := get_month_charge(r.flat_no, month_idx)) is not None and c.status != "paid"
+    }
+    assert expected_flats, "test expects at least one flat unpaid this month"
+
     token = _login("admin1@society.in")
     before = len(_outbox_entries())
     resp = client.post("/admin/notify/reminders", headers=_auth(token))
     assert resp.status_code == 200, resp.text
     body = resp.json()
-    assert body["sent"] == expected
+    assert body["sent"] == len(expected_flats)
     assert body["sent"] + body["skipped"] == len(get_residents())
 
     new_entries = _outbox_entries()[before:]
-    assert len(new_entries) == expected
+    assert len(new_entries) == len(expected_flats)
     # Every send went to the member's own registered email.
     own_emails = {r.email for r in get_residents()}
     assert all(e["to"] in own_emails for e in new_entries)

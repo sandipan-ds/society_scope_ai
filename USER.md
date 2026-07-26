@@ -101,6 +101,21 @@ With no mail/SMS provider configured, messages are written to the dev outbox
 (`data/app_state/outbox.jsonl`) instead of being really sent — see
 `backend/.env.example` for SMTP/Twilio settings.
 
+**Monthly dues reminders (automatic):** Windows Task Scheduler task
+`SocietyDuesReminder` runs `scripts/send_monthly_reminders.py` on the 25th
+of every month at 10:00 AM. It emails every member whose current month is
+not marked `Paid` in the Payments sheet — each gets only their own figures.
+Run it anytime by hand:
+
+```powershell
+python scripts/send_monthly_reminders.py            # real send
+python scripts/send_monthly_reminders.py --dry-run  # preview recipients
+```
+
+Run log: `data/app_state/monthly_reminders.log`. To change the schedule:
+`schtasks /Change /TN SocietyDuesReminder /D 25 /ST 10:00`, or re-run
+`scripts/setup_monthly_reminder_task.ps1` after editing it.
+
 ---
 
 ## Demo credentials

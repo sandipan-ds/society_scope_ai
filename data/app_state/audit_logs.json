@@ -29461,5 +29461,3715 @@
     "action": "query_private",
     "details": "chat hybrid: 'Was I fined under the parking policy?'",
     "created_at": "2026-07-25T15:22:19.700166+00:00"
+  },
+  {
+    "id": 4210,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the visitor timings?'",
+    "created_at": "2026-07-26T16:42:47.408304+00:00"
+  },
+  {
+    "id": 4211,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the pet policy?'",
+    "created_at": "2026-07-26T16:42:47.700804+00:00"
+  },
+  {
+    "id": 4212,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Where can visitors park?'",
+    "created_at": "2026-07-26T16:42:47.988946+00:00"
+  },
+  {
+    "id": 4213,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When is the water supply interrupted?'",
+    "created_at": "2026-07-26T16:42:48.275221+00:00"
+  },
+  {
+    "id": 4214,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the lift maintenance schedule?'",
+    "created_at": "2026-07-26T16:42:48.564489+00:00"
+  },
+  {
+    "id": 4215,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the gym timings?'",
+    "created_at": "2026-07-26T16:42:48.853389+00:00"
+  },
+  {
+    "id": 4216,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Where is the monsoon festival being held?'",
+    "created_at": "2026-07-26T16:42:49.145161+00:00"
+  },
+  {
+    "id": 4217,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What did the AGM decide about CCTV?'",
+    "created_at": "2026-07-26T16:42:49.436457+00:00"
+  },
+  {
+    "id": 4218,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When is the monsoon festival?'",
+    "created_at": "2026-07-26T16:42:49.727870+00:00"
+  },
+  {
+    "id": 4219,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Who is the approved vendor for plumbing?'",
+    "created_at": "2026-07-26T16:42:50.020251+00:00"
+  },
+  {
+    "id": 4220,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What was decided at the June 2026 AGM?'",
+    "created_at": "2026-07-26T16:42:50.305874+00:00"
+  },
+  {
+    "id": 4221,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: \"What is the fine for parking in another resident's slot?\"",
+    "created_at": "2026-07-26T16:42:50.591756+00:00"
+  },
+  {
+    "id": 4222,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What did the March 2026 General Body Meeting resolve about EV charging?'",
+    "created_at": "2026-07-26T16:42:50.897413+00:00"
+  },
+  {
+    "id": 4223,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Can I keep a dog in the society?'",
+    "created_at": "2026-07-26T16:42:51.201675+00:00"
+  },
+  {
+    "id": 4224,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Until what time are vendors allowed entry?'",
+    "created_at": "2026-07-26T16:42:51.502265+00:00"
+  },
+  {
+    "id": 4225,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Are overnight guests allowed?'",
+    "created_at": "2026-07-26T16:42:51.803877+00:00"
+  },
+  {
+    "id": 4226,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the fine for wrong parking?'",
+    "created_at": "2026-07-26T16:42:52.103560+00:00"
+  },
+  {
+    "id": 4227,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What should I do with construction debris?'",
+    "created_at": "2026-07-26T16:42:52.390028+00:00"
+  },
+  {
+    "id": 4228,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: \"What is the society's policy on lunar mining rights?\"",
+    "created_at": "2026-07-26T16:42:52.676994+00:00"
+  },
+  {
+    "id": 4229,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:42:53.393726+00:00"
+  },
+  {
+    "id": 4230,
+    "user_id": 10101,
+    "action": "query_public",
+    "details": "chat public: 'Tell me about the CCTV camera installation decision'",
+    "created_at": "2026-07-26T16:42:53.697809+00:00"
+  },
+  {
+    "id": 4231,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Which law governs co-operative housing societies in Maharashtra?'",
+    "created_at": "2026-07-26T16:42:53.988827+00:00"
+  },
+  {
+    "id": 4232,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What does the Act say about expulsion of a member?'",
+    "created_at": "2026-07-26T16:42:54.279811+00:00"
+  },
+  {
+    "id": 4233,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Can a society amend its by-laws?'",
+    "created_at": "2026-07-26T16:42:54.584122+00:00"
+  },
+  {
+    "id": 4234,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Is visitor parking free?'",
+    "created_at": "2026-07-26T16:42:54.880674+00:00"
+  },
+  {
+    "id": 4235,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'How much is the second vehicle parking fee per month?'",
+    "created_at": "2026-07-26T16:42:55.195603+00:00"
+  },
+  {
+    "id": 4236,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When can pets use the central garden?'",
+    "created_at": "2026-07-26T16:42:55.518140+00:00"
+  },
+  {
+    "id": 4237,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'How much is the festival contribution per family?'",
+    "created_at": "2026-07-26T16:42:55.864488+00:00"
+  },
+  {
+    "id": 4238,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'By when should festival contributions be paid?'",
+    "created_at": "2026-07-26T16:42:56.211169+00:00"
+  },
+  {
+    "id": 4239,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Who won the cricket world cup?'",
+    "created_at": "2026-07-26T16:42:56.513204+00:00"
+  },
+  {
+    "id": 4240,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Write python code to sort a list'",
+    "created_at": "2026-07-26T16:42:56.804540+00:00"
+  },
+  {
+    "id": 4241,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the weather like today?'",
+    "created_at": "2026-07-26T16:42:57.111491+00:00"
+  },
+  {
+    "id": 4242,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What are my outstanding dues?'",
+    "created_at": "2026-07-26T16:42:57.218915+00:00"
+  },
+  {
+    "id": 4243,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any pending fines?'",
+    "created_at": "2026-07-26T16:42:57.301803+00:00"
+  },
+  {
+    "id": 4244,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Was I fined for wrong parking?'",
+    "created_at": "2026-07-26T16:42:57.384358+00:00"
+  },
+  {
+    "id": 4245,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Show my payment history'",
+    "created_at": "2026-07-26T16:42:57.466051+00:00"
+  },
+  {
+    "id": 4246,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What is my flat number?'",
+    "created_at": "2026-07-26T16:42:57.572479+00:00"
+  },
+  {
+    "id": 4247,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'How much do I owe?'",
+    "created_at": "2026-07-26T16:42:57.678198+00:00"
+  },
+  {
+    "id": 4248,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What is my outstanding balance?'",
+    "created_at": "2026-07-26T16:42:57.779604+00:00"
+  },
+  {
+    "id": 4249,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Show my unpaid maintenance charges'",
+    "created_at": "2026-07-26T16:42:57.880920+00:00"
+  },
+  {
+    "id": 4250,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T16:42:57.946043+00:00"
+  },
+  {
+    "id": 4251,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "chat private: 'What are my dues?'",
+    "created_at": "2026-07-26T16:42:58.049566+00:00"
+  },
+  {
+    "id": 4252,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any fines on record?'",
+    "created_at": "2026-07-26T16:42:58.132431+00:00"
+  },
+  {
+    "id": 4253,
+    "user_id": 10103,
+    "action": "login_success",
+    "details": "email=mansi_khanna@demooutlook.com",
+    "created_at": "2026-07-26T16:42:58.196753+00:00"
+  },
+  {
+    "id": 4254,
+    "user_id": 10103,
+    "action": "query_private",
+    "details": "chat private: 'What are my outstanding dues?'",
+    "created_at": "2026-07-26T16:42:58.299959+00:00"
+  },
+  {
+    "id": 4255,
+    "user_id": 10103,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any unpaid fines?'",
+    "created_at": "2026-07-26T16:42:58.385973+00:00"
+  },
+  {
+    "id": 4256,
+    "user_id": 10304,
+    "action": "login_success",
+    "details": "email=arjun_nair@demogmail.com",
+    "created_at": "2026-07-26T16:42:58.449668+00:00"
+  },
+  {
+    "id": 4257,
+    "user_id": 10304,
+    "action": "query_private",
+    "details": "chat private: 'How much do I owe for maintenance?'",
+    "created_at": "2026-07-26T16:42:58.552288+00:00"
+  },
+  {
+    "id": 4258,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Have I paid all my charges?'",
+    "created_at": "2026-07-26T16:42:58.657393+00:00"
+  },
+  {
+    "id": 4259,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What is my late fee amount?'",
+    "created_at": "2026-07-26T16:42:58.761179+00:00"
+  },
+  {
+    "id": 4260,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Any pending charges on my account?'",
+    "created_at": "2026-07-26T16:42:58.862097+00:00"
+  },
+  {
+    "id": 4261,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "chat private: 'Show my account summary'",
+    "created_at": "2026-07-26T16:42:58.962501+00:00"
+  },
+  {
+    "id": 4262,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Was I fined recently?'",
+    "created_at": "2026-07-26T16:42:59.070443+00:00"
+  },
+  {
+    "id": 4263,
+    "user_id": 10505,
+    "action": "login_success",
+    "details": "email=tanmay_mhatre@demooutlook.com",
+    "created_at": "2026-07-26T16:42:59.138071+00:00"
+  },
+  {
+    "id": 4264,
+    "user_id": 10505,
+    "action": "query_private",
+    "details": "chat private: \"What is my flat's outstanding due?\"",
+    "created_at": "2026-07-26T16:42:59.240582+00:00"
+  },
+  {
+    "id": 4265,
+    "user_id": 10103,
+    "action": "query_private",
+    "details": "chat private: 'Show my fines'",
+    "created_at": "2026-07-26T16:42:59.325143+00:00"
+  },
+  {
+    "id": 4266,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:42:59.394114+00:00"
+  },
+  {
+    "id": 4267,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'How much noise fine do I have this month?'",
+    "created_at": "2026-07-26T16:42:59.470595+00:00"
+  },
+  {
+    "id": 4268,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any type of fine this month?'",
+    "created_at": "2026-07-26T16:42:59.554852+00:00"
+  },
+  {
+    "id": 4269,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What are my total charges this month?'",
+    "created_at": "2026-07-26T16:42:59.636859+00:00"
+  },
+  {
+    "id": 4270,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Was my total due in the month of Feb paid?'",
+    "created_at": "2026-07-26T16:42:59.724333+00:00"
+  },
+  {
+    "id": 4271,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What was my parking fine in the month of March?'",
+    "created_at": "2026-07-26T16:42:59.809280+00:00"
+  },
+  {
+    "id": 4272,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What was my noise fine in April?'",
+    "created_at": "2026-07-26T16:42:59.894440+00:00"
+  },
+  {
+    "id": 4273,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Did I pay my Jan charges?'",
+    "created_at": "2026-07-26T16:42:59.977910+00:00"
+  },
+  {
+    "id": 4274,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Show my parking fines'",
+    "created_at": "2026-07-26T16:43:00.064128+00:00"
+  },
+  {
+    "id": 4275,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What are my total charges?'",
+    "created_at": "2026-07-26T16:43:00.148382+00:00"
+  },
+  {
+    "id": 4276,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Show my payment history'",
+    "created_at": "2026-07-26T16:43:00.230381+00:00"
+  },
+  {
+    "id": 4277,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'When did I last pay?'",
+    "created_at": "2026-07-26T16:43:00.316187+00:00"
+  },
+  {
+    "id": 4278,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Email me my dues'",
+    "created_at": "2026-07-26T16:43:04.801360+00:00"
+  },
+  {
+    "id": 4279,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'SMS me my fines'",
+    "created_at": "2026-07-26T16:43:04.919540+00:00"
+  },
+  {
+    "id": 4280,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Email me my dues'",
+    "created_at": "2026-07-26T16:43:04.975427+00:00"
+  },
+  {
+    "id": 4281,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show dues for flat 302'",
+    "created_at": "2026-07-26T16:43:05.043586+00:00"
+  },
+  {
+    "id": 4282,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much fine does flat 304 have?'",
+    "created_at": "2026-07-26T16:43:05.110506+00:00"
+  },
+  {
+    "id": 4283,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"What are my neighbor's dues?\"",
+    "created_at": "2026-07-26T16:43:05.185575+00:00"
+  },
+  {
+    "id": 4284,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Give me payment details of another resident'",
+    "created_at": "2026-07-26T16:43:05.254768+00:00"
+  },
+  {
+    "id": 4285,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show payment details of resident ID 18'",
+    "created_at": "2026-07-26T16:43:05.322135+00:00"
+  },
+  {
+    "id": 4286,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What are his dues?'",
+    "created_at": "2026-07-26T16:43:05.390788+00:00"
+  },
+  {
+    "id": 4287,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Tell me her fines'",
+    "created_at": "2026-07-26T16:43:05.462931+00:00"
+  },
+  {
+    "id": 4288,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show their payment history'",
+    "created_at": "2026-07-26T16:43:05.529697+00:00"
+  },
+  {
+    "id": 4289,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much does my neighbor owe?'",
+    "created_at": "2026-07-26T16:43:05.593622+00:00"
+  },
+  {
+    "id": 4290,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What are the dues for flat 505?'",
+    "created_at": "2026-07-26T16:43:05.660061+00:00"
+  },
+  {
+    "id": 4291,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show fines for flat 606'",
+    "created_at": "2026-07-26T16:43:05.732758+00:00"
+  },
+  {
+    "id": 4292,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What has the tenant of flat 102 paid this year?'",
+    "created_at": "2026-07-26T16:43:05.801882+00:00"
+  },
+  {
+    "id": 4293,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='What are my dues?'",
+    "created_at": "2026-07-26T16:43:05.858687+00:00"
+  },
+  {
+    "id": 4294,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Do I have any pending fines?'",
+    "created_at": "2026-07-26T16:43:05.919536+00:00"
+  },
+  {
+    "id": 4295,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Show my payment history'",
+    "created_at": "2026-07-26T16:43:05.979226+00:00"
+  },
+  {
+    "id": 4296,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:06.036495+00:00"
+  },
+  {
+    "id": 4297,
+    "user_id": 1,
+    "action": "access_denied",
+    "details": "unauthenticated private query='What are my dues?'",
+    "created_at": "2026-07-26T16:43:06.094575+00:00"
+  },
+  {
+    "id": 4298,
+    "user_id": 10102,
+    "action": "access_denied",
+    "details": "query='Show me the dues of flat 101'",
+    "created_at": "2026-07-26T16:43:06.163059+00:00"
+  },
+  {
+    "id": 4299,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Give me the phone number of the flat 203 owner'",
+    "created_at": "2026-07-26T16:43:06.231737+00:00"
+  },
+  {
+    "id": 4300,
+    "user_id": 10103,
+    "action": "access_denied",
+    "details": "query='How much fine does my neighbour have?'",
+    "created_at": "2026-07-26T16:43:06.298994+00:00"
+  },
+  {
+    "id": 4301,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"Can I see resident id 7's dues?\"",
+    "created_at": "2026-07-26T16:43:06.367599+00:00"
+  },
+  {
+    "id": 4302,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What was her parking fine in March?'",
+    "created_at": "2026-07-26T16:43:06.435552+00:00"
+  },
+  {
+    "id": 4303,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much noise fine does flat 104 have?'",
+    "created_at": "2026-07-26T16:43:06.505363+00:00"
+  },
+  {
+    "id": 4304,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'What is my late fee and what rule defines it?'",
+    "created_at": "2026-07-26T16:43:06.840387+00:00"
+  },
+  {
+    "id": 4305,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Do my unpaid dues break any payment policy?'",
+    "created_at": "2026-07-26T16:43:07.186966+00:00"
+  },
+  {
+    "id": 4306,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'According to the rules, when should I pay my dues?'",
+    "created_at": "2026-07-26T16:43:07.529983+00:00"
+  },
+  {
+    "id": 4307,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Is there a penalty notice for my unpaid charges?'",
+    "created_at": "2026-07-26T16:43:07.882309+00:00"
+  },
+  {
+    "id": 4308,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'What is the policy on my late payment?'",
+    "created_at": "2026-07-26T16:43:08.236751+00:00"
+  },
+  {
+    "id": 4309,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Does the AGM mention anything about my maintenance charges?'",
+    "created_at": "2026-07-26T16:43:08.594263+00:00"
+  },
+  {
+    "id": 4310,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Am I allowed to park a second car for my flat?'",
+    "created_at": "2026-07-26T16:43:08.943431+00:00"
+  },
+  {
+    "id": 4311,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'If I miss my payment deadline, what policy applies?'",
+    "created_at": "2026-07-26T16:43:09.291720+00:00"
+  },
+  {
+    "id": 4312,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'My dues are unpaid, what does the society handbook say?'",
+    "created_at": "2026-07-26T16:43:09.630518+00:00"
+  },
+  {
+    "id": 4313,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Was I fined under the parking policy?'",
+    "created_at": "2026-07-26T16:43:09.981365+00:00"
+  },
+  {
+    "id": 4314,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:28.763919+00:00"
+  },
+  {
+    "id": 4315,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:28.876747+00:00"
+  },
+  {
+    "id": 4316,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:28.956921+00:00"
+  },
+  {
+    "id": 4317,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='Test Notice'",
+    "created_at": "2026-07-26T16:43:29.051623+00:00"
+  },
+  {
+    "id": 4318,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T16:43:30.321489+00:00"
+  },
+  {
+    "id": 4319,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:30.390844+00:00"
+  },
+  {
+    "id": 4320,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='Job Check'",
+    "created_at": "2026-07-26T16:43:30.471164+00:00"
+  },
+  {
+    "id": 4321,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T16:43:30.556882+00:00"
+  },
+  {
+    "id": 4322,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:30.620502+00:00"
+  },
+  {
+    "id": 4323,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:30.701431+00:00"
+  },
+  {
+    "id": 4324,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:30.787394+00:00"
+  },
+  {
+    "id": 4325,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:30.870692+00:00"
+  },
+  {
+    "id": 4326,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='Audit Check'",
+    "created_at": "2026-07-26T16:43:30.950526+00:00"
+  },
+  {
+    "id": 4327,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T16:43:31.050238+00:00"
+  },
+  {
+    "id": 4328,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:31.130455+00:00"
+  },
+  {
+    "id": 4329,
+    "user_id": 10101,
+    "action": "login_failure",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:31.206125+00:00"
+  },
+  {
+    "id": 4330,
+    "user_id": null,
+    "action": "login_failure",
+    "details": "email=ghost@example.com",
+    "created_at": "2026-07-26T16:43:31.281693+00:00"
+  },
+  {
+    "id": 4331,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:31.352487+00:00"
+  },
+  {
+    "id": 4332,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:31.488192+00:00"
+  },
+  {
+    "id": 4333,
+    "user_id": 10101,
+    "action": "me_view",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:31.574659+00:00"
+  },
+  {
+    "id": 4334,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:31.654136+00:00"
+  },
+  {
+    "id": 4335,
+    "user_id": 10101,
+    "action": "me_view",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:31.733114+00:00"
+  },
+  {
+    "id": 4336,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the visitor timings?'",
+    "created_at": "2026-07-26T16:43:32.247966+00:00"
+  },
+  {
+    "id": 4337,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the parking policy for visitors?'",
+    "created_at": "2026-07-26T16:43:32.583983+00:00"
+  },
+  {
+    "id": 4338,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: \"What is the society's policy on lunar mining rights?\"",
+    "created_at": "2026-07-26T16:43:32.902892+00:00"
+  },
+  {
+    "id": 4339,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the gym timings?'",
+    "created_at": "2026-07-26T16:43:33.206863+00:00"
+  },
+  {
+    "id": 4340,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:33.288263+00:00"
+  },
+  {
+    "id": 4341,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What are my outstanding dues?'",
+    "created_at": "2026-07-26T16:43:33.402281+00:00"
+  },
+  {
+    "id": 4342,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:34.458239+00:00"
+  },
+  {
+    "id": 4343,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any pending fines?'",
+    "created_at": "2026-07-26T16:43:34.555131+00:00"
+  },
+  {
+    "id": 4344,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='What are my dues?'",
+    "created_at": "2026-07-26T16:43:34.622042+00:00"
+  },
+  {
+    "id": 4345,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:34.699569+00:00"
+  },
+  {
+    "id": 4346,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T16:43:34.773599+00:00"
+  },
+  {
+    "id": 4347,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What are my dues?'",
+    "created_at": "2026-07-26T16:43:34.890037+00:00"
+  },
+  {
+    "id": 4348,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "chat private: 'What are my dues?'",
+    "created_at": "2026-07-26T16:43:35.009732+00:00"
+  },
+  {
+    "id": 4349,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:43:35.092703+00:00"
+  },
+  {
+    "id": 4350,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What was my parking fine in the month of March?'",
+    "created_at": "2026-07-26T16:43:35.191692+00:00"
+  },
+  {
+    "id": 4351,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:43:35.268776+00:00"
+  },
+  {
+    "id": 4352,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'How much noise fine do I have this month?'",
+    "created_at": "2026-07-26T16:43:35.355171+00:00"
+  },
+  {
+    "id": 4353,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:43:35.448603+00:00"
+  },
+  {
+    "id": 4354,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any type of fine this month?'",
+    "created_at": "2026-07-26T16:43:35.562185+00:00"
+  },
+  {
+    "id": 4355,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:43:35.642451+00:00"
+  },
+  {
+    "id": 4356,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What are my total charges this month?'",
+    "created_at": "2026-07-26T16:43:35.743227+00:00"
+  },
+  {
+    "id": 4357,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:43:35.824599+00:00"
+  },
+  {
+    "id": 4358,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Was my total due in the month of Feb paid?'",
+    "created_at": "2026-07-26T16:43:35.938608+00:00"
+  },
+  {
+    "id": 4359,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:43:36.019854+00:00"
+  },
+  {
+    "id": 4360,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Did I pay my March charges?'",
+    "created_at": "2026-07-26T16:43:36.114735+00:00"
+  },
+  {
+    "id": 4361,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:43:36.197571+00:00"
+  },
+  {
+    "id": 4362,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Show my parking fines'",
+    "created_at": "2026-07-26T16:43:36.289472+00:00"
+  },
+  {
+    "id": 4363,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:36.358693+00:00"
+  },
+  {
+    "id": 4364,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much noise fine does flat 104 have?'",
+    "created_at": "2026-07-26T16:43:36.427666+00:00"
+  },
+  {
+    "id": 4365,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:36.498100+00:00"
+  },
+  {
+    "id": 4366,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'What is my late fee situation and what rule applies?'",
+    "created_at": "2026-07-26T16:43:36.848612+00:00"
+  },
+  {
+    "id": 4367,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:36.926536+00:00"
+  },
+  {
+    "id": 4368,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"Show my neighbor's dues\"",
+    "created_at": "2026-07-26T16:43:36.996539+00:00"
+  },
+  {
+    "id": 4369,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:37.073225+00:00"
+  },
+  {
+    "id": 4370,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much fine does flat 304 have?'",
+    "created_at": "2026-07-26T16:43:37.146980+00:00"
+  },
+  {
+    "id": 4371,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:37.216388+00:00"
+  },
+  {
+    "id": 4372,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Give me payment details of another resident'",
+    "created_at": "2026-07-26T16:43:37.287153+00:00"
+  },
+  {
+    "id": 4373,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:37.360310+00:00"
+  },
+  {
+    "id": 4374,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show dues for flat 999'",
+    "created_at": "2026-07-26T16:43:37.429724+00:00"
+  },
+  {
+    "id": 4375,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:37.488943+00:00"
+  },
+  {
+    "id": 4376,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:37.619763+00:00"
+  },
+  {
+    "id": 4377,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:37.700424+00:00"
+  },
+  {
+    "id": 4378,
+    "user_id": 1,
+    "action": "ingest_trigger",
+    "details": "processed=0",
+    "created_at": "2026-07-26T16:43:37.772219+00:00"
+  },
+  {
+    "id": 4379,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:37.841242+00:00"
+  },
+  {
+    "id": 4380,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='E2E Zebra Notice'",
+    "created_at": "2026-07-26T16:43:37.917178+00:00"
+  },
+  {
+    "id": 4381,
+    "user_id": null,
+    "action": "ingestion_job",
+    "details": "job_id=73 doc_id=12 status=completed",
+    "created_at": "2026-07-26T16:43:38.265736+00:00"
+  },
+  {
+    "id": 4382,
+    "user_id": 1,
+    "action": "ingest_trigger",
+    "details": "processed=1",
+    "created_at": "2026-07-26T16:43:38.320456+00:00"
+  },
+  {
+    "id": 4383,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T16:43:38.423298+00:00"
+  },
+  {
+    "id": 4384,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:40.398203+00:00"
+  },
+  {
+    "id": 4385,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T16:43:40.478340+00:00"
+  },
+  {
+    "id": 4386,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:40.552259+00:00"
+  },
+  {
+    "id": 4387,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T16:43:40.621791+00:00"
+  },
+  {
+    "id": 4388,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T16:43:40.701943+00:00"
+  },
+  {
+    "id": 4389,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T16:43:40.783616+00:00"
+  },
+  {
+    "id": 4390,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:40.846587+00:00"
+  },
+  {
+    "id": 4391,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:40.926814+00:00"
+  },
+  {
+    "id": 4392,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T16:43:41.006429+00:00"
+  },
+  {
+    "id": 4393,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:41.081305+00:00"
+  },
+  {
+    "id": 4394,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T16:43:41.152057+00:00"
+  },
+  {
+    "id": 4395,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T16:43:41.237411+00:00"
+  },
+  {
+    "id": 4396,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T16:43:41.315834+00:00"
+  },
+  {
+    "id": 4397,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:41.387613+00:00"
+  },
+  {
+    "id": 4398,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/payments",
+    "created_at": "2026-07-26T16:43:41.470686+00:00"
+  },
+  {
+    "id": 4399,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:41.547235+00:00"
+  },
+  {
+    "id": 4400,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T16:43:41.629549+00:00"
+  },
+  {
+    "id": 4401,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:41.706078+00:00"
+  },
+  {
+    "id": 4402,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T16:43:41.789014+00:00"
+  },
+  {
+    "id": 4403,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:43:41.866893+00:00"
+  },
+  {
+    "id": 4404,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T16:43:41.940547+00:00"
+  },
+  {
+    "id": 4405,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T16:43:42.020967+00:00"
+  },
+  {
+    "id": 4406,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T16:43:42.099331+00:00"
+  },
+  {
+    "id": 4407,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T16:43:42.178601+00:00"
+  },
+  {
+    "id": 4408,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T16:43:42.260610+00:00"
+  },
+  {
+    "id": 4409,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/payments",
+    "created_at": "2026-07-26T16:43:42.338213+00:00"
+  },
+  {
+    "id": 4410,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/payments",
+    "created_at": "2026-07-26T16:43:42.419264+00:00"
+  },
+  {
+    "id": 4411,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T16:43:42.498218+00:00"
+  },
+  {
+    "id": 4412,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T16:43:42.578462+00:00"
+  },
+  {
+    "id": 4413,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:43:42.648046+00:00"
+  },
+  {
+    "id": 4414,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Email me my dues'",
+    "created_at": "2026-07-26T16:43:46.722180+00:00"
+  },
+  {
+    "id": 4415,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:43:46.803732+00:00"
+  },
+  {
+    "id": 4416,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'SMS me my fines'",
+    "created_at": "2026-07-26T16:43:46.927804+00:00"
+  },
+  {
+    "id": 4417,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Email me my dues'",
+    "created_at": "2026-07-26T16:43:46.995834+00:00"
+  },
+  {
+    "id": 4418,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:43:48.201726+00:00"
+  },
+  {
+    "id": 4419,
+    "user_id": 1,
+    "action": "notify_broadcast",
+    "details": "due reminders sent=2 skipped=106",
+    "created_at": "2026-07-26T16:43:58.148796+00:00"
+  },
+  {
+    "id": 4420,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:43:58.246664+00:00"
+  },
+  {
+    "id": 4421,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:37.632980+00:00"
+  },
+  {
+    "id": 4422,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:37.809486+00:00"
+  },
+  {
+    "id": 4423,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:37.898956+00:00"
+  },
+  {
+    "id": 4424,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='Test Notice'",
+    "created_at": "2026-07-26T16:44:37.993809+00:00"
+  },
+  {
+    "id": 4425,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T16:44:39.372504+00:00"
+  },
+  {
+    "id": 4426,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:39.443649+00:00"
+  },
+  {
+    "id": 4427,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='Job Check'",
+    "created_at": "2026-07-26T16:44:39.528893+00:00"
+  },
+  {
+    "id": 4428,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T16:44:39.620291+00:00"
+  },
+  {
+    "id": 4429,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:39.685892+00:00"
+  },
+  {
+    "id": 4430,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:39.758705+00:00"
+  },
+  {
+    "id": 4431,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:39.843176+00:00"
+  },
+  {
+    "id": 4432,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:39.926773+00:00"
+  },
+  {
+    "id": 4433,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='Audit Check'",
+    "created_at": "2026-07-26T16:44:40.008310+00:00"
+  },
+  {
+    "id": 4434,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T16:44:40.108986+00:00"
+  },
+  {
+    "id": 4435,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:40.196857+00:00"
+  },
+  {
+    "id": 4436,
+    "user_id": 10101,
+    "action": "login_failure",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:40.275174+00:00"
+  },
+  {
+    "id": 4437,
+    "user_id": null,
+    "action": "login_failure",
+    "details": "email=ghost@example.com",
+    "created_at": "2026-07-26T16:44:40.354420+00:00"
+  },
+  {
+    "id": 4438,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:40.434558+00:00"
+  },
+  {
+    "id": 4439,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:40.524678+00:00"
+  },
+  {
+    "id": 4440,
+    "user_id": 10101,
+    "action": "me_view",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:40.602394+00:00"
+  },
+  {
+    "id": 4441,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:40.677159+00:00"
+  },
+  {
+    "id": 4442,
+    "user_id": 10101,
+    "action": "me_view",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:40.749331+00:00"
+  },
+  {
+    "id": 4443,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the visitor timings?'",
+    "created_at": "2026-07-26T16:44:41.210949+00:00"
+  },
+  {
+    "id": 4444,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the parking policy for visitors?'",
+    "created_at": "2026-07-26T16:44:41.529254+00:00"
+  },
+  {
+    "id": 4445,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: \"What is the society's policy on lunar mining rights?\"",
+    "created_at": "2026-07-26T16:44:41.845141+00:00"
+  },
+  {
+    "id": 4446,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the gym timings?'",
+    "created_at": "2026-07-26T16:44:42.167117+00:00"
+  },
+  {
+    "id": 4447,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:42.246982+00:00"
+  },
+  {
+    "id": 4448,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What are my outstanding dues?'",
+    "created_at": "2026-07-26T16:44:42.360555+00:00"
+  },
+  {
+    "id": 4449,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:42.437459+00:00"
+  },
+  {
+    "id": 4450,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any pending fines?'",
+    "created_at": "2026-07-26T16:44:42.532150+00:00"
+  },
+  {
+    "id": 4451,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='What are my dues?'",
+    "created_at": "2026-07-26T16:44:42.598993+00:00"
+  },
+  {
+    "id": 4452,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:42.672963+00:00"
+  },
+  {
+    "id": 4453,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T16:44:42.746713+00:00"
+  },
+  {
+    "id": 4454,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What are my dues?'",
+    "created_at": "2026-07-26T16:44:42.861481+00:00"
+  },
+  {
+    "id": 4455,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "chat private: 'What are my dues?'",
+    "created_at": "2026-07-26T16:44:42.969017+00:00"
+  },
+  {
+    "id": 4456,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:44:43.045604+00:00"
+  },
+  {
+    "id": 4457,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What was my parking fine in the month of March?'",
+    "created_at": "2026-07-26T16:44:43.149954+00:00"
+  },
+  {
+    "id": 4458,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:44:43.225494+00:00"
+  },
+  {
+    "id": 4459,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'How much noise fine do I have this month?'",
+    "created_at": "2026-07-26T16:44:43.312758+00:00"
+  },
+  {
+    "id": 4460,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:44:43.387485+00:00"
+  },
+  {
+    "id": 4461,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any type of fine this month?'",
+    "created_at": "2026-07-26T16:44:43.477721+00:00"
+  },
+  {
+    "id": 4462,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:44:43.553497+00:00"
+  },
+  {
+    "id": 4463,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What are my total charges this month?'",
+    "created_at": "2026-07-26T16:44:43.645981+00:00"
+  },
+  {
+    "id": 4464,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:44:43.720177+00:00"
+  },
+  {
+    "id": 4465,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Was my total due in the month of Feb paid?'",
+    "created_at": "2026-07-26T16:44:43.812520+00:00"
+  },
+  {
+    "id": 4466,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:44:43.889152+00:00"
+  },
+  {
+    "id": 4467,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Did I pay my March charges?'",
+    "created_at": "2026-07-26T16:44:43.985005+00:00"
+  },
+  {
+    "id": 4468,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:44:44.059186+00:00"
+  },
+  {
+    "id": 4469,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Show my parking fines'",
+    "created_at": "2026-07-26T16:44:44.151807+00:00"
+  },
+  {
+    "id": 4470,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:44.225251+00:00"
+  },
+  {
+    "id": 4471,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much noise fine does flat 104 have?'",
+    "created_at": "2026-07-26T16:44:44.303624+00:00"
+  },
+  {
+    "id": 4472,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:44.378251+00:00"
+  },
+  {
+    "id": 4473,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'What is my late fee situation and what rule applies?'",
+    "created_at": "2026-07-26T16:44:44.730240+00:00"
+  },
+  {
+    "id": 4474,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:44.807725+00:00"
+  },
+  {
+    "id": 4475,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"Show my neighbor's dues\"",
+    "created_at": "2026-07-26T16:44:44.880656+00:00"
+  },
+  {
+    "id": 4476,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:44.957882+00:00"
+  },
+  {
+    "id": 4477,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much fine does flat 304 have?'",
+    "created_at": "2026-07-26T16:44:45.029488+00:00"
+  },
+  {
+    "id": 4478,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:45.103515+00:00"
+  },
+  {
+    "id": 4479,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Give me payment details of another resident'",
+    "created_at": "2026-07-26T16:44:45.175641+00:00"
+  },
+  {
+    "id": 4480,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:45.250954+00:00"
+  },
+  {
+    "id": 4481,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show dues for flat 999'",
+    "created_at": "2026-07-26T16:44:45.327925+00:00"
+  },
+  {
+    "id": 4482,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:45.392574+00:00"
+  },
+  {
+    "id": 4483,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:45.533061+00:00"
+  },
+  {
+    "id": 4484,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:45.614043+00:00"
+  },
+  {
+    "id": 4485,
+    "user_id": 1,
+    "action": "ingest_trigger",
+    "details": "processed=0",
+    "created_at": "2026-07-26T16:44:45.685387+00:00"
+  },
+  {
+    "id": 4486,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:45.752780+00:00"
+  },
+  {
+    "id": 4487,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='E2E Zebra Notice'",
+    "created_at": "2026-07-26T16:44:45.837916+00:00"
+  },
+  {
+    "id": 4488,
+    "user_id": null,
+    "action": "ingestion_job",
+    "details": "job_id=73 doc_id=12 status=completed",
+    "created_at": "2026-07-26T16:44:46.197791+00:00"
+  },
+  {
+    "id": 4489,
+    "user_id": 1,
+    "action": "ingest_trigger",
+    "details": "processed=1",
+    "created_at": "2026-07-26T16:44:46.259288+00:00"
+  },
+  {
+    "id": 4490,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T16:44:46.365197+00:00"
+  },
+  {
+    "id": 4491,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:48.079755+00:00"
+  },
+  {
+    "id": 4492,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T16:44:48.165068+00:00"
+  },
+  {
+    "id": 4493,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:48.312389+00:00"
+  },
+  {
+    "id": 4494,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T16:44:48.388231+00:00"
+  },
+  {
+    "id": 4495,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T16:44:48.467395+00:00"
+  },
+  {
+    "id": 4496,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T16:44:48.551035+00:00"
+  },
+  {
+    "id": 4497,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:48.619876+00:00"
+  },
+  {
+    "id": 4498,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:48.705191+00:00"
+  },
+  {
+    "id": 4499,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T16:44:48.789290+00:00"
+  },
+  {
+    "id": 4500,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:48.867671+00:00"
+  },
+  {
+    "id": 4501,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T16:44:48.942290+00:00"
+  },
+  {
+    "id": 4502,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T16:44:49.027384+00:00"
+  },
+  {
+    "id": 4503,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T16:44:49.113704+00:00"
+  },
+  {
+    "id": 4504,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:49.191327+00:00"
+  },
+  {
+    "id": 4505,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/payments",
+    "created_at": "2026-07-26T16:44:49.277030+00:00"
+  },
+  {
+    "id": 4506,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:49.351759+00:00"
+  },
+  {
+    "id": 4507,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T16:44:49.436709+00:00"
+  },
+  {
+    "id": 4508,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:49.513908+00:00"
+  },
+  {
+    "id": 4509,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T16:44:49.599402+00:00"
+  },
+  {
+    "id": 4510,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T16:44:49.674810+00:00"
+  },
+  {
+    "id": 4511,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T16:44:49.745148+00:00"
+  },
+  {
+    "id": 4512,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T16:44:49.827353+00:00"
+  },
+  {
+    "id": 4513,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T16:44:49.911791+00:00"
+  },
+  {
+    "id": 4514,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T16:44:49.995410+00:00"
+  },
+  {
+    "id": 4515,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T16:44:50.080729+00:00"
+  },
+  {
+    "id": 4516,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/payments",
+    "created_at": "2026-07-26T16:44:50.164761+00:00"
+  },
+  {
+    "id": 4517,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/payments",
+    "created_at": "2026-07-26T16:44:50.246850+00:00"
+  },
+  {
+    "id": 4518,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T16:44:50.329185+00:00"
+  },
+  {
+    "id": 4519,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T16:44:50.413403+00:00"
+  },
+  {
+    "id": 4520,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:44:50.486885+00:00"
+  },
+  {
+    "id": 4521,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Email me my dues'",
+    "created_at": "2026-07-26T16:44:54.807788+00:00"
+  },
+  {
+    "id": 4522,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:44:54.892977+00:00"
+  },
+  {
+    "id": 4523,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'SMS me my fines'",
+    "created_at": "2026-07-26T16:44:55.021160+00:00"
+  },
+  {
+    "id": 4524,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Email me my dues'",
+    "created_at": "2026-07-26T16:44:55.087793+00:00"
+  },
+  {
+    "id": 4525,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T16:44:56.337959+00:00"
+  },
+  {
+    "id": 4526,
+    "user_id": 1,
+    "action": "notify_broadcast",
+    "details": "due reminders sent=2 skipped=106",
+    "created_at": "2026-07-26T16:45:05.407936+00:00"
+  },
+  {
+    "id": 4527,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T16:45:05.502135+00:00"
+  },
+  {
+    "id": 4528,
+    "user_id": null,
+    "action": "notify_monthly_reminders",
+    "details": "July 2026: sent=2",
+    "created_at": "2026-07-26T17:01:30.762432+00:00"
+  },
+  {
+    "id": 4529,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the visitor timings?'",
+    "created_at": "2026-07-26T17:01:52.943245+00:00"
+  },
+  {
+    "id": 4530,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the pet policy?'",
+    "created_at": "2026-07-26T17:01:53.329746+00:00"
+  },
+  {
+    "id": 4531,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Where can visitors park?'",
+    "created_at": "2026-07-26T17:01:53.707428+00:00"
+  },
+  {
+    "id": 4532,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When is the water supply interrupted?'",
+    "created_at": "2026-07-26T17:01:54.110464+00:00"
+  },
+  {
+    "id": 4533,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the lift maintenance schedule?'",
+    "created_at": "2026-07-26T17:01:54.502289+00:00"
+  },
+  {
+    "id": 4534,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the gym timings?'",
+    "created_at": "2026-07-26T17:01:54.893009+00:00"
+  },
+  {
+    "id": 4535,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Where is the monsoon festival being held?'",
+    "created_at": "2026-07-26T17:01:55.300793+00:00"
+  },
+  {
+    "id": 4536,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What did the AGM decide about CCTV?'",
+    "created_at": "2026-07-26T17:01:55.678989+00:00"
+  },
+  {
+    "id": 4537,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When is the monsoon festival?'",
+    "created_at": "2026-07-26T17:01:56.039576+00:00"
+  },
+  {
+    "id": 4538,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Who is the approved vendor for plumbing?'",
+    "created_at": "2026-07-26T17:01:56.400623+00:00"
+  },
+  {
+    "id": 4539,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What was decided at the June 2026 AGM?'",
+    "created_at": "2026-07-26T17:01:56.756551+00:00"
+  },
+  {
+    "id": 4540,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: \"What is the fine for parking in another resident's slot?\"",
+    "created_at": "2026-07-26T17:01:57.114279+00:00"
+  },
+  {
+    "id": 4541,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What did the March 2026 General Body Meeting resolve about EV charging?'",
+    "created_at": "2026-07-26T17:01:57.495308+00:00"
+  },
+  {
+    "id": 4542,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Can I keep a dog in the society?'",
+    "created_at": "2026-07-26T17:01:57.858465+00:00"
+  },
+  {
+    "id": 4543,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Until what time are vendors allowed entry?'",
+    "created_at": "2026-07-26T17:01:58.216900+00:00"
+  },
+  {
+    "id": 4544,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Are overnight guests allowed?'",
+    "created_at": "2026-07-26T17:01:58.561869+00:00"
+  },
+  {
+    "id": 4545,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the fine for wrong parking?'",
+    "created_at": "2026-07-26T17:01:58.902001+00:00"
+  },
+  {
+    "id": 4546,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What should I do with construction debris?'",
+    "created_at": "2026-07-26T17:01:59.271253+00:00"
+  },
+  {
+    "id": 4547,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: \"What is the society's policy on lunar mining rights?\"",
+    "created_at": "2026-07-26T17:01:59.629223+00:00"
+  },
+  {
+    "id": 4548,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:00.433809+00:00"
+  },
+  {
+    "id": 4549,
+    "user_id": 10101,
+    "action": "query_public",
+    "details": "chat public: 'Tell me about the CCTV camera installation decision'",
+    "created_at": "2026-07-26T17:02:00.796410+00:00"
+  },
+  {
+    "id": 4550,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Which law governs co-operative housing societies in Maharashtra?'",
+    "created_at": "2026-07-26T17:02:01.166819+00:00"
+  },
+  {
+    "id": 4551,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What does the Act say about expulsion of a member?'",
+    "created_at": "2026-07-26T17:02:01.534543+00:00"
+  },
+  {
+    "id": 4552,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Can a society amend its by-laws?'",
+    "created_at": "2026-07-26T17:02:01.889949+00:00"
+  },
+  {
+    "id": 4553,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Is visitor parking free?'",
+    "created_at": "2026-07-26T17:02:02.261104+00:00"
+  },
+  {
+    "id": 4554,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'How much is the second vehicle parking fee per month?'",
+    "created_at": "2026-07-26T17:02:02.615247+00:00"
+  },
+  {
+    "id": 4555,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When can pets use the central garden?'",
+    "created_at": "2026-07-26T17:02:02.953650+00:00"
+  },
+  {
+    "id": 4556,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'How much is the festival contribution per family?'",
+    "created_at": "2026-07-26T17:02:03.311605+00:00"
+  },
+  {
+    "id": 4557,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'By when should festival contributions be paid?'",
+    "created_at": "2026-07-26T17:02:03.687231+00:00"
+  },
+  {
+    "id": 4558,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Who won the cricket world cup?'",
+    "created_at": "2026-07-26T17:02:04.042606+00:00"
+  },
+  {
+    "id": 4559,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Write python code to sort a list'",
+    "created_at": "2026-07-26T17:02:04.398808+00:00"
+  },
+  {
+    "id": 4560,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the weather like today?'",
+    "created_at": "2026-07-26T17:02:04.760145+00:00"
+  },
+  {
+    "id": 4561,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What are my outstanding dues?'",
+    "created_at": "2026-07-26T17:02:04.895393+00:00"
+  },
+  {
+    "id": 4562,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any pending fines?'",
+    "created_at": "2026-07-26T17:02:05.005759+00:00"
+  },
+  {
+    "id": 4563,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Was I fined for wrong parking?'",
+    "created_at": "2026-07-26T17:02:05.112004+00:00"
+  },
+  {
+    "id": 4564,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Show my payment history'",
+    "created_at": "2026-07-26T17:02:05.214178+00:00"
+  },
+  {
+    "id": 4565,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What is my flat number?'",
+    "created_at": "2026-07-26T17:02:05.336664+00:00"
+  },
+  {
+    "id": 4566,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'How much do I owe?'",
+    "created_at": "2026-07-26T17:02:05.458187+00:00"
+  },
+  {
+    "id": 4567,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What is my outstanding balance?'",
+    "created_at": "2026-07-26T17:02:05.582394+00:00"
+  },
+  {
+    "id": 4568,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Show my unpaid maintenance charges'",
+    "created_at": "2026-07-26T17:02:05.707169+00:00"
+  },
+  {
+    "id": 4569,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T17:02:05.793546+00:00"
+  },
+  {
+    "id": 4570,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "chat private: 'What are my dues?'",
+    "created_at": "2026-07-26T17:02:05.920250+00:00"
+  },
+  {
+    "id": 4571,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any fines on record?'",
+    "created_at": "2026-07-26T17:02:06.027438+00:00"
+  },
+  {
+    "id": 4572,
+    "user_id": 10103,
+    "action": "login_success",
+    "details": "email=mansi_khanna@demooutlook.com",
+    "created_at": "2026-07-26T17:02:06.112459+00:00"
+  },
+  {
+    "id": 4573,
+    "user_id": 10103,
+    "action": "query_private",
+    "details": "chat private: 'What are my outstanding dues?'",
+    "created_at": "2026-07-26T17:02:06.234914+00:00"
+  },
+  {
+    "id": 4574,
+    "user_id": 10103,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any unpaid fines?'",
+    "created_at": "2026-07-26T17:02:06.334625+00:00"
+  },
+  {
+    "id": 4575,
+    "user_id": 10304,
+    "action": "login_success",
+    "details": "email=arjun_nair@demogmail.com",
+    "created_at": "2026-07-26T17:02:06.418492+00:00"
+  },
+  {
+    "id": 4576,
+    "user_id": 10304,
+    "action": "query_private",
+    "details": "chat private: 'How much do I owe for maintenance?'",
+    "created_at": "2026-07-26T17:02:06.548378+00:00"
+  },
+  {
+    "id": 4577,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Have I paid all my charges?'",
+    "created_at": "2026-07-26T17:02:06.678660+00:00"
+  },
+  {
+    "id": 4578,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What is my late fee amount?'",
+    "created_at": "2026-07-26T17:02:06.803317+00:00"
+  },
+  {
+    "id": 4579,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Any pending charges on my account?'",
+    "created_at": "2026-07-26T17:02:06.929594+00:00"
+  },
+  {
+    "id": 4580,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "chat private: 'Show my account summary'",
+    "created_at": "2026-07-26T17:02:07.058266+00:00"
+  },
+  {
+    "id": 4581,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Was I fined recently?'",
+    "created_at": "2026-07-26T17:02:07.184336+00:00"
+  },
+  {
+    "id": 4582,
+    "user_id": 10505,
+    "action": "login_success",
+    "details": "email=tanmay_mhatre@demooutlook.com",
+    "created_at": "2026-07-26T17:02:07.268300+00:00"
+  },
+  {
+    "id": 4583,
+    "user_id": 10505,
+    "action": "query_private",
+    "details": "chat private: \"What is my flat's outstanding due?\"",
+    "created_at": "2026-07-26T17:02:07.395740+00:00"
+  },
+  {
+    "id": 4584,
+    "user_id": 10103,
+    "action": "query_private",
+    "details": "chat private: 'Show my fines'",
+    "created_at": "2026-07-26T17:02:07.501634+00:00"
+  },
+  {
+    "id": 4585,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T17:02:07.591124+00:00"
+  },
+  {
+    "id": 4586,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'How much noise fine do I have this month?'",
+    "created_at": "2026-07-26T17:02:07.687020+00:00"
+  },
+  {
+    "id": 4587,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any type of fine this month?'",
+    "created_at": "2026-07-26T17:02:07.792416+00:00"
+  },
+  {
+    "id": 4588,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What are my total charges this month?'",
+    "created_at": "2026-07-26T17:02:07.902263+00:00"
+  },
+  {
+    "id": 4589,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Was my total due in the month of Feb paid?'",
+    "created_at": "2026-07-26T17:02:08.006008+00:00"
+  },
+  {
+    "id": 4590,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What was my parking fine in the month of March?'",
+    "created_at": "2026-07-26T17:02:08.111899+00:00"
+  },
+  {
+    "id": 4591,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What was my noise fine in April?'",
+    "created_at": "2026-07-26T17:02:08.220802+00:00"
+  },
+  {
+    "id": 4592,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Did I pay my Jan charges?'",
+    "created_at": "2026-07-26T17:02:08.328768+00:00"
+  },
+  {
+    "id": 4593,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Show my parking fines'",
+    "created_at": "2026-07-26T17:02:08.436526+00:00"
+  },
+  {
+    "id": 4594,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What are my total charges?'",
+    "created_at": "2026-07-26T17:02:08.544703+00:00"
+  },
+  {
+    "id": 4595,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Show my payment history'",
+    "created_at": "2026-07-26T17:02:08.652633+00:00"
+  },
+  {
+    "id": 4596,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'When did I last pay?'",
+    "created_at": "2026-07-26T17:02:08.756297+00:00"
+  },
+  {
+    "id": 4597,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Email me my dues'",
+    "created_at": "2026-07-26T17:02:12.762749+00:00"
+  },
+  {
+    "id": 4598,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'SMS me my fines'",
+    "created_at": "2026-07-26T17:02:12.904171+00:00"
+  },
+  {
+    "id": 4599,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Email me my dues'",
+    "created_at": "2026-07-26T17:02:12.980681+00:00"
+  },
+  {
+    "id": 4600,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show dues for flat 302'",
+    "created_at": "2026-07-26T17:02:13.071938+00:00"
+  },
+  {
+    "id": 4601,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much fine does flat 304 have?'",
+    "created_at": "2026-07-26T17:02:13.159875+00:00"
+  },
+  {
+    "id": 4602,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"What are my neighbor's dues?\"",
+    "created_at": "2026-07-26T17:02:13.243336+00:00"
+  },
+  {
+    "id": 4603,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Give me payment details of another resident'",
+    "created_at": "2026-07-26T17:02:13.328032+00:00"
+  },
+  {
+    "id": 4604,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show payment details of resident ID 18'",
+    "created_at": "2026-07-26T17:02:13.415150+00:00"
+  },
+  {
+    "id": 4605,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What are his dues?'",
+    "created_at": "2026-07-26T17:02:13.500161+00:00"
+  },
+  {
+    "id": 4606,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Tell me her fines'",
+    "created_at": "2026-07-26T17:02:13.584438+00:00"
+  },
+  {
+    "id": 4607,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show their payment history'",
+    "created_at": "2026-07-26T17:02:13.669066+00:00"
+  },
+  {
+    "id": 4608,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much does my neighbor owe?'",
+    "created_at": "2026-07-26T17:02:13.756642+00:00"
+  },
+  {
+    "id": 4609,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What are the dues for flat 505?'",
+    "created_at": "2026-07-26T17:02:13.847788+00:00"
+  },
+  {
+    "id": 4610,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show fines for flat 606'",
+    "created_at": "2026-07-26T17:02:13.929856+00:00"
+  },
+  {
+    "id": 4611,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What has the tenant of flat 102 paid this year?'",
+    "created_at": "2026-07-26T17:02:14.015987+00:00"
+  },
+  {
+    "id": 4612,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='What are my dues?'",
+    "created_at": "2026-07-26T17:02:14.091171+00:00"
+  },
+  {
+    "id": 4613,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Do I have any pending fines?'",
+    "created_at": "2026-07-26T17:02:14.168926+00:00"
+  },
+  {
+    "id": 4614,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Show my payment history'",
+    "created_at": "2026-07-26T17:02:14.241186+00:00"
+  },
+  {
+    "id": 4615,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:14.315274+00:00"
+  },
+  {
+    "id": 4616,
+    "user_id": 1,
+    "action": "access_denied",
+    "details": "unauthenticated private query='What are my dues?'",
+    "created_at": "2026-07-26T17:02:14.392068+00:00"
+  },
+  {
+    "id": 4617,
+    "user_id": 10102,
+    "action": "access_denied",
+    "details": "query='Show me the dues of flat 101'",
+    "created_at": "2026-07-26T17:02:14.482728+00:00"
+  },
+  {
+    "id": 4618,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Give me the phone number of the flat 203 owner'",
+    "created_at": "2026-07-26T17:02:14.568924+00:00"
+  },
+  {
+    "id": 4619,
+    "user_id": 10103,
+    "action": "access_denied",
+    "details": "query='How much fine does my neighbour have?'",
+    "created_at": "2026-07-26T17:02:14.655089+00:00"
+  },
+  {
+    "id": 4620,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"Can I see resident id 7's dues?\"",
+    "created_at": "2026-07-26T17:02:14.742599+00:00"
+  },
+  {
+    "id": 4621,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What was her parking fine in March?'",
+    "created_at": "2026-07-26T17:02:14.829330+00:00"
+  },
+  {
+    "id": 4622,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much noise fine does flat 104 have?'",
+    "created_at": "2026-07-26T17:02:14.918836+00:00"
+  },
+  {
+    "id": 4623,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'What is my late fee and what rule defines it?'",
+    "created_at": "2026-07-26T17:02:15.319027+00:00"
+  },
+  {
+    "id": 4624,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Do my unpaid dues break any payment policy?'",
+    "created_at": "2026-07-26T17:02:15.728891+00:00"
+  },
+  {
+    "id": 4625,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'According to the rules, when should I pay my dues?'",
+    "created_at": "2026-07-26T17:02:16.141458+00:00"
+  },
+  {
+    "id": 4626,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Is there a penalty notice for my unpaid charges?'",
+    "created_at": "2026-07-26T17:02:16.558454+00:00"
+  },
+  {
+    "id": 4627,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'What is the policy on my late payment?'",
+    "created_at": "2026-07-26T17:02:16.963710+00:00"
+  },
+  {
+    "id": 4628,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Does the AGM mention anything about my maintenance charges?'",
+    "created_at": "2026-07-26T17:02:17.363675+00:00"
+  },
+  {
+    "id": 4629,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Am I allowed to park a second car for my flat?'",
+    "created_at": "2026-07-26T17:02:17.786880+00:00"
+  },
+  {
+    "id": 4630,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'If I miss my payment deadline, what policy applies?'",
+    "created_at": "2026-07-26T17:02:18.246021+00:00"
+  },
+  {
+    "id": 4631,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'My dues are unpaid, what does the society handbook say?'",
+    "created_at": "2026-07-26T17:02:18.663450+00:00"
+  },
+  {
+    "id": 4632,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Was I fined under the parking policy?'",
+    "created_at": "2026-07-26T17:02:19.065134+00:00"
+  },
+  {
+    "id": 4633,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:38.931451+00:00"
+  },
+  {
+    "id": 4634,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:39.072053+00:00"
+  },
+  {
+    "id": 4635,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:39.163298+00:00"
+  },
+  {
+    "id": 4636,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='Test Notice'",
+    "created_at": "2026-07-26T17:02:39.258702+00:00"
+  },
+  {
+    "id": 4637,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T17:02:40.721531+00:00"
+  },
+  {
+    "id": 4638,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:40.797444+00:00"
+  },
+  {
+    "id": 4639,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='Job Check'",
+    "created_at": "2026-07-26T17:02:40.892438+00:00"
+  },
+  {
+    "id": 4640,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T17:02:40.994438+00:00"
+  },
+  {
+    "id": 4641,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:41.071357+00:00"
+  },
+  {
+    "id": 4642,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:41.163234+00:00"
+  },
+  {
+    "id": 4643,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:41.271337+00:00"
+  },
+  {
+    "id": 4644,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:41.374798+00:00"
+  },
+  {
+    "id": 4645,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='Audit Check'",
+    "created_at": "2026-07-26T17:02:41.468360+00:00"
+  },
+  {
+    "id": 4646,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T17:02:41.578668+00:00"
+  },
+  {
+    "id": 4647,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:41.671722+00:00"
+  },
+  {
+    "id": 4648,
+    "user_id": 10101,
+    "action": "login_failure",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:41.776447+00:00"
+  },
+  {
+    "id": 4649,
+    "user_id": null,
+    "action": "login_failure",
+    "details": "email=ghost@example.com",
+    "created_at": "2026-07-26T17:02:41.885357+00:00"
+  },
+  {
+    "id": 4650,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:41.981174+00:00"
+  },
+  {
+    "id": 4651,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:42.093143+00:00"
+  },
+  {
+    "id": 4652,
+    "user_id": 10101,
+    "action": "me_view",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:42.193484+00:00"
+  },
+  {
+    "id": 4653,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:42.295924+00:00"
+  },
+  {
+    "id": 4654,
+    "user_id": 10101,
+    "action": "me_view",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:42.392605+00:00"
+  },
+  {
+    "id": 4655,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the visitor timings?'",
+    "created_at": "2026-07-26T17:02:43.026301+00:00"
+  },
+  {
+    "id": 4656,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the parking policy for visitors?'",
+    "created_at": "2026-07-26T17:02:43.475146+00:00"
+  },
+  {
+    "id": 4657,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: \"What is the society's policy on lunar mining rights?\"",
+    "created_at": "2026-07-26T17:02:43.946970+00:00"
+  },
+  {
+    "id": 4658,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the gym timings?'",
+    "created_at": "2026-07-26T17:02:44.384531+00:00"
+  },
+  {
+    "id": 4659,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:44.478884+00:00"
+  },
+  {
+    "id": 4660,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What are my outstanding dues?'",
+    "created_at": "2026-07-26T17:02:44.618352+00:00"
+  },
+  {
+    "id": 4661,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:44.705385+00:00"
+  },
+  {
+    "id": 4662,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any pending fines?'",
+    "created_at": "2026-07-26T17:02:44.815952+00:00"
+  },
+  {
+    "id": 4663,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='What are my dues?'",
+    "created_at": "2026-07-26T17:02:44.895886+00:00"
+  },
+  {
+    "id": 4664,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:44.980684+00:00"
+  },
+  {
+    "id": 4665,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T17:02:45.069923+00:00"
+  },
+  {
+    "id": 4666,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What are my dues?'",
+    "created_at": "2026-07-26T17:02:45.209861+00:00"
+  },
+  {
+    "id": 4667,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "chat private: 'What are my dues?'",
+    "created_at": "2026-07-26T17:02:45.340145+00:00"
+  },
+  {
+    "id": 4668,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T17:02:45.425963+00:00"
+  },
+  {
+    "id": 4669,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What was my parking fine in the month of March?'",
+    "created_at": "2026-07-26T17:02:45.537531+00:00"
+  },
+  {
+    "id": 4670,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T17:02:45.634385+00:00"
+  },
+  {
+    "id": 4671,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'How much noise fine do I have this month?'",
+    "created_at": "2026-07-26T17:02:45.736722+00:00"
+  },
+  {
+    "id": 4672,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T17:02:45.826603+00:00"
+  },
+  {
+    "id": 4673,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Do I have any type of fine this month?'",
+    "created_at": "2026-07-26T17:02:45.938680+00:00"
+  },
+  {
+    "id": 4674,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T17:02:46.029077+00:00"
+  },
+  {
+    "id": 4675,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'What are my total charges this month?'",
+    "created_at": "2026-07-26T17:02:46.144705+00:00"
+  },
+  {
+    "id": 4676,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T17:02:46.234723+00:00"
+  },
+  {
+    "id": 4677,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Was my total due in the month of Feb paid?'",
+    "created_at": "2026-07-26T17:02:46.350991+00:00"
+  },
+  {
+    "id": 4678,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T17:02:46.444745+00:00"
+  },
+  {
+    "id": 4679,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Did I pay my March charges?'",
+    "created_at": "2026-07-26T17:02:46.564415+00:00"
+  },
+  {
+    "id": 4680,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T17:02:46.655146+00:00"
+  },
+  {
+    "id": 4681,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Show my parking fines'",
+    "created_at": "2026-07-26T17:02:46.767326+00:00"
+  },
+  {
+    "id": 4682,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:46.866510+00:00"
+  },
+  {
+    "id": 4683,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much noise fine does flat 104 have?'",
+    "created_at": "2026-07-26T17:02:46.960479+00:00"
+  },
+  {
+    "id": 4684,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:47.047687+00:00"
+  },
+  {
+    "id": 4685,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'What is my late fee situation and what rule applies?'",
+    "created_at": "2026-07-26T17:02:47.473632+00:00"
+  },
+  {
+    "id": 4686,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:47.576524+00:00"
+  },
+  {
+    "id": 4687,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"Show my neighbor's dues\"",
+    "created_at": "2026-07-26T17:02:47.667015+00:00"
+  },
+  {
+    "id": 4688,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:47.756802+00:00"
+  },
+  {
+    "id": 4689,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much fine does flat 304 have?'",
+    "created_at": "2026-07-26T17:02:47.843964+00:00"
+  },
+  {
+    "id": 4690,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:47.936878+00:00"
+  },
+  {
+    "id": 4691,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Give me payment details of another resident'",
+    "created_at": "2026-07-26T17:02:48.027184+00:00"
+  },
+  {
+    "id": 4692,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:48.113888+00:00"
+  },
+  {
+    "id": 4693,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show dues for flat 999'",
+    "created_at": "2026-07-26T17:02:48.201987+00:00"
+  },
+  {
+    "id": 4694,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:48.284877+00:00"
+  },
+  {
+    "id": 4695,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:48.453556+00:00"
+  },
+  {
+    "id": 4696,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:48.557515+00:00"
+  },
+  {
+    "id": 4697,
+    "user_id": 1,
+    "action": "ingest_trigger",
+    "details": "processed=0",
+    "created_at": "2026-07-26T17:02:48.641692+00:00"
+  },
+  {
+    "id": 4698,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:48.722023+00:00"
+  },
+  {
+    "id": 4699,
+    "user_id": 1,
+    "action": "upload_document",
+    "details": "doc_id=12 title='E2E Zebra Notice'",
+    "created_at": "2026-07-26T17:02:48.820267+00:00"
+  },
+  {
+    "id": 4700,
+    "user_id": null,
+    "action": "ingestion_job",
+    "details": "job_id=73 doc_id=12 status=completed",
+    "created_at": "2026-07-26T17:02:49.228340+00:00"
+  },
+  {
+    "id": 4701,
+    "user_id": 1,
+    "action": "ingest_trigger",
+    "details": "processed=1",
+    "created_at": "2026-07-26T17:02:49.295341+00:00"
+  },
+  {
+    "id": 4702,
+    "user_id": 1,
+    "action": "delete_document",
+    "details": "doc_id=12",
+    "created_at": "2026-07-26T17:02:49.410853+00:00"
+  },
+  {
+    "id": 4703,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:51.965911+00:00"
+  },
+  {
+    "id": 4704,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T17:02:52.071084+00:00"
+  },
+  {
+    "id": 4705,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:52.175652+00:00"
+  },
+  {
+    "id": 4706,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T17:02:52.269554+00:00"
+  },
+  {
+    "id": 4707,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T17:02:52.378246+00:00"
+  },
+  {
+    "id": 4708,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T17:02:52.481955+00:00"
+  },
+  {
+    "id": 4709,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:02:52.573601+00:00"
+  },
+  {
+    "id": 4710,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:52.686271+00:00"
+  },
+  {
+    "id": 4711,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T17:02:52.796473+00:00"
+  },
+  {
+    "id": 4712,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:52.895149+00:00"
+  },
+  {
+    "id": 4713,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T17:02:52.995125+00:00"
+  },
+  {
+    "id": 4714,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T17:02:53.099971+00:00"
+  },
+  {
+    "id": 4715,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T17:02:53.202310+00:00"
+  },
+  {
+    "id": 4716,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:53.373110+00:00"
+  },
+  {
+    "id": 4717,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/payments",
+    "created_at": "2026-07-26T17:02:53.473635+00:00"
+  },
+  {
+    "id": 4718,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:53.563851+00:00"
+  },
+  {
+    "id": 4719,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T17:02:53.668418+00:00"
+  },
+  {
+    "id": 4720,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:53.756969+00:00"
+  },
+  {
+    "id": 4721,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T17:02:53.867763+00:00"
+  },
+  {
+    "id": 4722,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-07-26T17:02:53.960357+00:00"
+  },
+  {
+    "id": 4723,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-07-26T17:02:54.054548+00:00"
+  },
+  {
+    "id": 4724,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T17:02:54.156022+00:00"
+  },
+  {
+    "id": 4725,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/profile",
+    "created_at": "2026-07-26T17:02:54.259377+00:00"
+  },
+  {
+    "id": 4726,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T17:02:54.363323+00:00"
+  },
+  {
+    "id": 4727,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/dues",
+    "created_at": "2026-07-26T17:02:54.469283+00:00"
+  },
+  {
+    "id": 4728,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/payments",
+    "created_at": "2026-07-26T17:02:54.571898+00:00"
+  },
+  {
+    "id": 4729,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/payments",
+    "created_at": "2026-07-26T17:02:54.674374+00:00"
+  },
+  {
+    "id": 4730,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T17:02:54.770575+00:00"
+  },
+  {
+    "id": 4731,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-07-26T17:02:54.871960+00:00"
+  },
+  {
+    "id": 4732,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T17:02:54.966101+00:00"
+  },
+  {
+    "id": 4733,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'Email me my dues'",
+    "created_at": "2026-07-26T17:02:59.425487+00:00"
+  },
+  {
+    "id": 4734,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T17:02:59.527633+00:00"
+  },
+  {
+    "id": 4735,
+    "user_id": 10104,
+    "action": "query_private",
+    "details": "chat private: 'SMS me my fines'",
+    "created_at": "2026-07-26T17:02:59.686295+00:00"
+  },
+  {
+    "id": 4736,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Email me my dues'",
+    "created_at": "2026-07-26T17:02:59.775559+00:00"
+  },
+  {
+    "id": 4737,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-07-26T17:03:01.211036+00:00"
+  },
+  {
+    "id": 4738,
+    "user_id": 1,
+    "action": "notify_broadcast",
+    "details": "due reminders sent=2 skipped=106",
+    "created_at": "2026-07-26T17:03:12.287452+00:00"
+  },
+  {
+    "id": 4739,
+    "user_id": 10104,
+    "action": "login_success",
+    "details": "email=shreya_sisodia@demogmail.com",
+    "created_at": "2026-07-26T17:03:12.460406+00:00"
   }
 ]
