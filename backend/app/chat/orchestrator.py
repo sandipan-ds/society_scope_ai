@@ -73,10 +73,13 @@ def handle_query(query: str, user: WorkbookUser | None) -> ChatResponse:
         summary = private_context.private_summary(user.flat_no)
         chunks = search.filter_relevant(search.search(query))
         add_audit_log(user.id, "query_private", f"chat hybrid: {query[:120]!r}")
+        answer = composer.compose_hybrid(query, summary, chunks)
+        # Never cite documents the policy section was not grounded in.
+        citations = [] if "could not find" in answer.lower() else _citations(chunks)
         return ChatResponse(
             route_type="hybrid",
-            answer=composer.compose_hybrid(query, summary, chunks),
-            citations=_citations(chunks),
+            answer=answer,
+            citations=citations,
         )
 
     # ------------------------------------------------------------------
@@ -84,10 +87,14 @@ def handle_query(query: str, user: WorkbookUser | None) -> ChatResponse:
     # ------------------------------------------------------------------
     chunks = search.filter_relevant(search.search(query))
     add_audit_log(user.id if user else None, "query_public", f"chat public: {query[:120]!r}")
+    answer = composer.compose_public(query, chunks)
+    # Never cite documents the answer was not grounded in (off-topic fallback,
+    # whether phrased by the deterministic composer or the LLM itself).
+    citations = [] if "could not find" in answer.lower() else _citations(chunks)
     return ChatResponse(
         route_type="public",
-        answer=composer.compose_public(query, chunks),
-        citations=_citations(chunks),
+        answer=answer,
+        citations=citations,
     )
 
 

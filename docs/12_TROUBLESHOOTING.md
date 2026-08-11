@@ -294,6 +294,51 @@ beat type-coerced reads for status columns.
 
 ---
 
+## 2026-07-28 — Multilingual embeddings (BGE-M3) + what it took to stabilize
+
+### Context
+
+Requirement: Marathi documents must be retrievable, and Hindi/Marathi
+questions must retrieve English chunks. English-only MiniLM cannot do this.
+
+### What happened
+
+1. First attempt with `paraphrase-multilingual-MiniLM-L12-v2` (ONNX): good
+   cross-lingual scores but **worse English discrimination** (answerable
+   0.700 vs junk 0.619 — no clean threshold).
+2. Switched to **BGE-M3 int8** (Xenova ONNX export, 568MB, torch-free):
+   clean separation restored (answerable ≤0.537, junk ≥0.471; threshold
+   0.55 + keyword gate). Cross-lingual sanity: EN↔HI 0.88, EN↔MR 0.79-0.89.
+3. A series of non-embedding bugs surfaced during eval and were fixed:
+   - `set` iteration order (PYTHONHASHSEED) made the lexical backstop flaky
+     across processes → sort terms before use.
+   - chroma `$contains` is case-sensitive → try case variants.
+   - Multi-threaded ONNX Runtime has non-deterministic FP reduction →
+     single-thread at runtime, threads only for bulk ingestion.
+   - Citations leaked onto fallback answers (both deterministic and
+     LLM-phrased "could not find") → orchestrator strips them when the
+     answer contains "could not find".
+   - Composer composition: boilerplate minutes sentences beat answer
+     sentences → two-stage extraction (chunk coverage → max-IDF sentence
+     scoring with coverage bonus + next-sentence continuation for figures).
+   - `idf=ln((n+1)/(df+1))` bottoms at 0 when a term is in every chunk →
+     use `ln(1 + n/(df+1))`.
+
+### Verification
+
+97/97 eval ×3 consecutive runs (deterministic path), 77/77 pytest,
+Hindi/Marathi end-to-end answers verified with citations (NIM models answer
+in the user's language from BGE-M3-retrieved English chunks).
+
+### Lessons
+
+- Changing the embedding model changes retrieval ranking, composition
+  inputs, and threshold — measure all three before/after.
+- Non-determinism in evals is a code smell: hunt it (sets, FP threading,
+  case-sensitivity) rather than re-running until green.
+
+---
+
 ## 2026-07-22 — Flaky single-case eval failure after corpus re-ingestion (watch item)
 
 ### Symptom

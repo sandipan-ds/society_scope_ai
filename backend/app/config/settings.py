@@ -23,8 +23,6 @@ class Settings(BaseSettings):
     app_version: str = Field(default="0.1.0")
     app_env: str = Field(default="local")
 
-    database_url: str = Field(default="sqlite:///database/society.db")
-
     jwt_secret_key: str = Field(default="change-me-in-prod")
     jwt_algorithm: str = Field(default="HS256")
     jwt_access_token_expire_minutes: int = Field(default=60)
@@ -35,6 +33,7 @@ class Settings(BaseSettings):
     chroma_dir: str = Field(default="data/chroma")
     sample_docs_dir: str = Field(default="data/sample_docs")
     app_state_dir: str = Field(default="data/app_state")
+    models_dir: str = Field(default="data/models")
     members_data_file: str = Field(
         default="data/members_data/Housing_Society_Charges_and_Fines_Template_108_Residents.xlsx"
     )
@@ -42,9 +41,17 @@ class Settings(BaseSettings):
     # Base recurring maintenance charge per month, before fines (docs/04_DB_SCHEMA.md).
     base_maintenance_charge: float = Field(default=3500.0)
 
-    # LLM (OpenRouter, OpenAI-compatible). Used ONLY for public document
-    # answers — private account data is never sent to the LLM.
+    # ONNX embedding threads. Keep 1 at runtime (deterministic query-time
+    # floating point). scripts/reembed_multilingual.py raises it for bulk
+    # ingestion throughput — stored vectors are constants afterwards.
+    embedding_num_threads: int = Field(default=1)
+
+    # LLM. Used ONLY for public document answers — private account data is
+    # never sent to any LLM. Provider: "openrouter" | "nim" | "ollama".
+    # Deployment chain (provider=nim): NIM primary -> NIM fallback ->
+    # OpenRouter free models -> deterministic composer.
     llm_enabled: bool = Field(default=True)
+    llm_provider: str = Field(default="openrouter")
     openrouter_api_key: str = Field(default="", validation_alias="OPENROUTER_API_KEY_1")
     openrouter_base_url: str = Field(
         default="https://openrouter.ai/api/v1", validation_alias="OPENROUTER_BASE_URL"
@@ -53,6 +60,24 @@ class Settings(BaseSettings):
         default="",
         validation_alias=AliasChoices("OPENROUTER_MODEL", "OPENROUTER_RUBRIC_MODEL"),
     )
+    nim_api_key: str = Field(default="", validation_alias="NVIDIA_NIM_KEY_1")
+    nim_base_url: str = Field(
+        default="https://integrate.api.nvidia.com/v1", validation_alias="NVIDIA_NIM_BASE_URL"
+    )
+    nim_model: str = Field(default="", validation_alias="NVIDIA_NIM_MODEL")
+    nim_fallback_model: str = Field(
+        default="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        validation_alias="NVIDIA_NIM_FALLBACK_MODEL",
+    )
+    openrouter_free_models: list[str] = Field(
+        default=[
+            "google/gemma-4-26b-a4b-it:free",
+            "google/gemma-4-31b-it:free",
+            "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        ]
+    )
+    ollama_base_url: str = Field(default="http://localhost:11434/v1")
+    ollama_model: str = Field(default="")
 
     # Notifications. With no provider credentials set, messages go to the dev
     # outbox (data/app_state/outbox.jsonl) — full demo without real sending.
@@ -88,22 +113,14 @@ class Settings(BaseSettings):
         return self._resolve(self.app_state_dir)
 
     @property
+    def models_path(self) -> Path:
+        return self._resolve(self.models_dir)
+
+    @property
     def members_data_path(self) -> Path:
         path = self._resolve(self.members_data_file)
         if not path.exists():
             raise FileNotFoundError(f"Members data workbook not found: {path}")
-        return path
-
-    @property
-    def database_path(self) -> Path:
-        """Resolve the SQLite file path, anchored at the repo root regardless of CWD."""
-        if not self.database_url.startswith("sqlite:///"):
-            raise RuntimeError("Only sqlite:/// DATABASE_URL is supported in this MVP.")
-        raw = self.database_url.removeprefix("sqlite:///")
-        path = Path(raw)
-        if not path.is_absolute():
-            # settings.py is at backend/app/config/settings.py -> repo root is 3 levels up
-            path = Path(__file__).resolve().parents[3] / path
         return path
 
 

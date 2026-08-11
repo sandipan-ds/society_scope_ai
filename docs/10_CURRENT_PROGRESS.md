@@ -98,7 +98,7 @@ Status markers used here:
 | Text extraction | ✅ | `app/ingestion/extractor.py` — .txt/.md direct read, .pdf via pypdf, plus conservative cleaner |
 | Chunking logic | ✅ | `app/ingestion/chunker.py` — ~600-token chunks, ~80-token overlap, paragraph/sentence boundary aware |
 | Embedding/indexing | ✅ | Chroma persistent store (`data/chroma/`) with default ONNX all-MiniLM-L6-v2; per-chunk metadata (document_id, title, type, issue_date, chunk_index) |
-| Vector retrieval | ✅ | `app/retrieval/vector_store.py` (add/delete/count/reset) + `app/retrieval/search.py` (top-k semantic search, distance-threshold weak-retrieval filter) |
+| Vector retrieval | ✅ | `app/retrieval/vector_store.py` + `app/retrieval/search.py`; **BGE-M3 int8 multilingual embeddings** (ONNX, torch-free, 1024-dim) — Hindi/Marathi queries AND Marathi documents share one space with English; `app/retrieval/onnx_ef.py` generic ONNX EF; verified cross-lingual answers with citations |
 | Ingestion pipeline | ✅ | `app/ingestion/pipeline.py` — full job lifecycle pending→processing→completed/failed, audit-logged, idempotent re-ingest |
 | Ingest trigger | ✅ | `POST /admin/documents/ingest` processes all pending jobs |
 | Official PDF corpus | ✅ | 11 PDFs across 4 folders — `data/soc_rules/` (4 policies), `data/mah_housing_soc_rules/` (Act), `data/mins_of_meeting/` (3 minutes), `data/notices/` (3 notices); 399 chunks ingested |
@@ -111,7 +111,7 @@ Status markers used here:
 | Area | Status | Notes |
 |---|---|---|
 | Query router | ✅ | `app/chat/router.py` — deterministic rule-based classify → public/private/hybrid/refused BEFORE any data access or LLM call; plain 3-4 digit flat numbers; guarded "another resident" policy-language false positive |
-| Public answer flow | ✅ | `app/chat/orchestrator.py` + `composer.py` — LLM-phrased grounded answers (OpenRouter) with deterministic extractor fallback; safe fallback on weak/empty retrieval |
+| Public answer flow | ✅ | `app/chat/orchestrator.py` + `composer.py` — LLM-phrased grounded answers with deterministic two-stage extractor (chunk-coverage + max-IDF + coverage bonus + next-sentence continuation) as fallback; keyword-overlap domain guard; citations stripped on fallback |
 | LLM integration | ✅ | `app/chat/llm.py` — OpenRouter (OpenAI-compatible) client; used ONLY for public answers; private data never sent; key read from repo-root `.env` |
 | Private answer flow | ✅ | `app/chat/private_context.py` + `private_query.py` — scoped workbook answers; granular intents: fine type × month, any-fine, total charges, payment status, payment history, notify |
 | Notifications | ✅ | `app/notify/service.py` + `app/notify/reminders.py` — email/SMS with SMTP/Twilio providers + dev outbox default; member self-service chat intents ("email me my dues"); admin broadcast `POST /admin/notify/reminders` scoped to current-month unpaid; **Gmail SMTP live** (July reminders delivered to flats 603 + 702) |

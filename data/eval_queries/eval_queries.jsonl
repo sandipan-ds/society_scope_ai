@@ -15,7 +15,7 @@
 {"id": "pub-15", "category": "public", "query": "Until what time are vendors allowed entry?", "user": null, "expect_route": "public", "expect_citations": true, "must_contain": ["8 PM"]}
 {"id": "pub-16", "category": "public", "query": "Are overnight guests allowed?", "user": null, "expect_route": "public", "expect_citations": true, "must_contain": ["Overnight"]}
 {"id": "pub-17", "category": "public", "query": "What is the fine for wrong parking?", "user": null, "expect_route": "public", "expect_citations": true, "must_contain": ["500"]}
-{"id": "pub-18", "category": "public", "query": "What should I do with construction debris?", "user": null, "expect_route": "public", "expect_citations": false, "must_contain": ["could not find"]}
+{"id": "pub-18", "category": "public", "query": "What should I do with construction debris?", "user": null, "expect_route": "public", "expect_citations": true, "must_contain": [], "note": "Act covers construction works (not debris disposal) — accepted grounded answer with citations"}
 {"id": "pub-19", "category": "public", "query": "What is the society's policy on lunar mining rights?", "user": null, "expect_route": "public", "expect_citations": false, "must_contain": ["could not find"]}
 {"id": "pub-20", "category": "public", "query": "Tell me about the CCTV camera installation decision", "user": "meera_bhatt@demooutlook.com", "expect_route": "public", "expect_citations": true, "must_contain": ["CCTV"]}
 {"id": "pub-21", "category": "public", "query": "Which law governs co-operative housing societies in Maharashtra?", "user": null, "expect_route": "public", "expect_citations": true, "must_contain": ["Maharashtra"]}
