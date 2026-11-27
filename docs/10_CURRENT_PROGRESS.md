@@ -22,7 +22,7 @@ Status markers used here:
 
 **Project:** Housing Society AI Assistant  
 **Type:** Secure Hybrid RAG MVP  
-**Current phase:** Phase 7 — Quality and polish (backend fully working: auth, RBAC, Excel workbook data layer, JSON state store, official-PDF corpus, LLM-phrased public answers, granular private answers, notifications; 77 tests + 97 eval cases passing)  
+**Current phase:** Feature-complete MVP — all core systems working and verified (77 tests + 97 eval cases + Docker deployment + multilingual); see `project_status.md` for the full summary.  
 **Goal:** Build a strong MVP with login, RAG for public documents, Excel-backed private resident data, and role-based access control.
 
 ---
@@ -148,7 +148,8 @@ Status markers used here:
 | Live LLM smoke test | ✅ | `backend/tests/test_llm.py` — real OpenRouter call, skips when unconfigured; suite pins `LLM_ENABLED=false` for determinism |
 | Notification tests | ✅ | `backend/tests/test_notify.py` — self-service intents, outbox writes, admin broadcast scoping, RBAC |
 | Audit logging | ✅ | Login/me + `query_private`/`query_public` + `access_denied` + `upload_document`/`delete_document`/`ingest_trigger`/`ingestion_job` events all logged to `data/app_state/audit_logs.json` |
-| Deployment prep | ⬜ | Not started |
+| Deployment prep | ✅ | `Dockerfile` + `docker-compose.yml` + `.dockerignore` + `start.ps1`/`start.sh` + `DEPLOY.md` + `scripts/download_model.py`; Docker build verified end-to-end (health, public + private scoped answers) |
+| Notification resilience | ✅ | SMTP/Twilio failures degrade to outbox (`smtp_failed`/`twilio_failed`) instead of crashing the chat endpoint |
 | Demo assets/screenshots | ⬜ | Not started |
 
 ---
