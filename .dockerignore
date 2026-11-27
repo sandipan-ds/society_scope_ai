@@ -1,0 +1,16 @@
+# Keep the image code-only; data/ is mounted at run time.
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+.pytest_cache
+data/
+database/
+docs/
+scripts/
+*.md
+.env
+.env.*
+demo-login.html
+docker-compose.yml
+Dockerfile

@@ -76,7 +76,8 @@ Pick any of the demo accounts below, type the password, click **Sign in**. Resid
 
 Use the chat panel on the right — signed in or not:
 
-- **Public questions** work anonymously: "What are the visitor timings?" — answers include source citations. When an LLM is configured (OpenRouter), public answers are phrased by the model under a strict grounding prompt; otherwise a deterministic extractor answers. Citations always come from retrieval, never from the model.
+- **Public questions** work anonymously: "What are the visitor timings?" — answers include source citations. When an LLM is configured, public answers are phrased by the model under a strict grounding prompt; otherwise the deterministic extractor answers. Citations always come from retrieval, never from the model. LLM provider switch in `backend/.env`: `LLM_PROVIDER=openrouter` | `nim` | `ollama`, or `LLM_ENABLED=false`.
+- **Hindi/Marathi questions work**: retrieval uses multilingual BGE-M3 embeddings, so a Marathi/Hindi question retrieves the English documents and the hosted model answers in the question's language. Marathi documents can be added to the data folders and ingested with `python scripts/register_docs.py`.
 - **Private questions** need a resident login: "What are my outstanding dues?" — answers come from your own workbook records only. Private data is never sent to the LLM.
 - **Hybrid questions** combine both: "What is my late fee and what rule defines it?"
 - **Refusals** are shown in red: try "Show my neighbor's dues" — the request is denied and audit-logged.
