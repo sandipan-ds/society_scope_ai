@@ -1,144 +1,63 @@
 # User Guide — Society Scope AI
 
-A practical, step-by-step guide to logging in and using the demo MVP.
+A simple, step-by-step guide to starting and testing the Housing Society AI Assistant. No technical background needed.
 
-> **Admin (committee) user?** See **[ADMIN.md](ADMIN.md)** for the full admin walkthrough — document upload, ingestion jobs, and audit logs.
-
----
-
-## What this system does
-
-Society Scope AI is a secure hybrid assistant for a housing society. It answers:
-
-- **Public questions** from society notices, policies, AGM minutes, and circulars (RAG over documents)
-- **Private questions** from your own resident account data — dues, fines, profile (Excel workbook lookup)
-
-Access is role-based:
-- **Residents** can see only their own private data
-- **Admins** (committee: chairperson / secretary) can also upload documents, trigger ingestion, and view audit logs
-- **Staff** (optional) sees only public notices + visitor policies
+> **Managing documents or server settings?** See **[ADMIN.md](ADMIN.md)** or **[DEPLOY.md](DEPLOY.md)**.
 
 ---
 
-## Quickstart — run the backend + open the demo login page
+## How to Start and Open the App (3 Steps)
 
-### 1. Make sure the workbook is present
+Open **Command Prompt** in the `society_scope_ai` folder and follow these three steps in order:
 
-The runtime source of truth for resident data is:
+### Step 1 — Update the society spreadsheet first
 
-```
-data/members_data/Housing_Society_Charges_and_Fines_Template_108_Residents.xlsx
-```
+Run this command once before testing so charges and payment records are up to date for the current month:
 
-It contains `Residents`, `Maintenance Charges`, 6 fine sheets, and a `Payments` sheet.
-No database seeding is required; the app reads the workbook directly.
-
-### 2. Install backend dependencies
-
-```powershell
-python -m pip install -r backend/requirements.txt
+```cmd
+python fill_charges.py
 ```
 
-### 3. Set up environment
+### Step 2 — Start the app server (keep this window open)
 
-```powershell
-Copy-Item backend\.env.example backend\.env
-```
+Run these two commands to start the assistant:
 
-The defaults work for local development. Important dev-only flag: `ALLOW_DEV_PASSWORD_PLACEHOLDERS=true` — this lets you log in with the placeholder password below.
-
-### 4. Start the backend
-
-```powershell
-Set-Location backend
+```cmd
+cd backend
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-You should see: `Uvicorn running on http://127.0.0.1:8000`.
+Wait a few seconds until you see:
+`Uvicorn running on http://127.0.0.1:8000`
 
-### 5. Open the demo console page
 
-In another terminal / your file browser, open:
+**Important:** Leave this Command Prompt window open in the background while you use the app. Closing it turns the assistant off.
 
-```
-C:\Users\sandi\Desktop\ML Working Folder\society_scope_ai\demo-login.html
-```
+### Step 3 — Open the app in your browser
 
-in any browser (Edge, Chrome, Firefox — just double-click the file).
+Go to the main `society_scope_ai` folder in File Explorer and **double-click `demo-login.html`**.
 
-The page has two panels: **Sign in** (left) and **Chat** (right).
+It will open in Edge, Chrome, or Firefox with two panels:
+- **Left side:** Sign in (and your account summary once signed in)
+- **Right side:** Chat
 
-### 6. Log in
-
-Pick any of the demo accounts below, type the password, click **Sign in**. Residents also get an account summary (outstanding dues + unpaid fines) loaded automatically.
-
-### 7. Chat
-
-Use the chat panel on the right — signed in or not:
-
-- **Public questions** work anonymously: "What are the visitor timings?" — answers include source citations. When an LLM is configured, public answers are phrased by the model under a strict grounding prompt; otherwise the deterministic extractor answers. Citations always come from retrieval, never from the model. LLM provider switch in `backend/.env`: `LLM_PROVIDER=openrouter` | `nim` | `ollama`, or `LLM_ENABLED=false`.
-- **Hindi/Marathi questions work**: retrieval uses multilingual BGE-M3 embeddings, so a Marathi/Hindi question retrieves the English documents and the hosted model answers in the question's language. Marathi documents can be added to the data folders and ingested with `python scripts/register_docs.py`.
-- **Private questions** need a resident login: "What are my outstanding dues?" — answers come from your own workbook records only. Private data is never sent to the LLM.
-- **Hybrid questions** combine both: "What is my late fee and what rule defines it?"
-- **Refusals** are shown in red: try "Show my neighbor's dues" — the request is denied and audit-logged.
-
-The colored badge above each answer shows which route the query took (`public` / `private` / `hybrid` / `refused`).
-
-**Granular account questions** the bot understands (signed in):
-
-- "How much noise fine do I have this month?"
-- "What was my parking fine in the month of March?"
-- "Do I have any type of fine this month?"
-- "What are my total charges this month?" / "What are my total charges?"
-- "Was my total due in the month of Feb paid?" / "Did I pay my Jan charges?"
-- "Show my payment history" / "When did I last pay?"
-
-**Notifications** (signed in):
-
-- "Email me my dues" — sends your account summary to your registered email
-- "SMS me my fines" — sends it to your registered phone
-
-With no mail/SMS provider configured, messages are written to the dev outbox
-(`data/app_state/outbox.jsonl`) instead of being really sent — see
-`backend/.env.example` for SMTP/Twilio settings.
-
-**Monthly dues reminders (automatic):** Windows Task Scheduler task
-`SocietyDuesReminder` runs `scripts/send_monthly_reminders.py` on the 25th
-of every month at 10:00 AM. It emails every member whose current month is
-not marked `Paid` in the Payments sheet — each gets only their own figures.
-Run it anytime by hand:
-
-```powershell
-python scripts/send_monthly_reminders.py            # real send
-python scripts/send_monthly_reminders.py --dry-run  # preview recipients
-```
-
-Run log: `data/app_state/monthly_reminders.log`. To change the schedule:
-`schtasks /Change /TN SocietyDuesReminder /D 25 /ST 10:00`, or re-run
-`scripts/setup_monthly_reminder_task.ps1` after editing it.
+> **Note:** Open `demo-login.html` directly from the folder — do **not** type `http://localhost:8000/demo-login.html` into your browser, because that address will show a "Not Found" page.
 
 ---
 
-## Demo credentials
+## Demo Logins
 
-All accounts use the same dev placeholder password:
+Every test account below uses the same password:
 
-```
+```text
 replace-on-first-login
 ```
 
-> ⚠️ This is a **dev-only placeholder**. When real authentication is wired, each user will have their own unique password. The placeholder works only because `ALLOW_DEV_PASSWORD_PLACEHOLDERS=true` in `backend/.env`.
+*(The password is already filled in for you on the demo screen — just pick an email from the dropdown and click **Sign in**.)*
 
-### Admins
+### Resident Accounts (see your own dues & fines)
 
-| Role | Email |
-|---|---|
-| **Admin** | `admin1@society.in` |
-| **Admin** | `admin2@society.in` |
-
-### Residents (workbook emails)
-
-| Flat | Email |
+| Flat No. | Email |
 |---|---|
 | 101 | `meera_bhatt@demooutlook.com` |
 | 102 | `rohan_gill@demoyahoo.com` |
@@ -148,238 +67,67 @@ replace-on-first-login
 | 606 | `neha_das@demooutlook.com` |
 | 1806 | `nandini_nair@demogmail.com` |
 
-Each **resident** account is linked to exactly one flat — and that link is what the `/me/*` endpoints use to decide which data you can see. Admins have no flat link (they manage the society, not a household). See "Resident self-service endpoints" below for the per-account data breakdown.
+### Committee / Admin Accounts
 
----
-
-## What each role can do
-
-| Action | Resident | Admin | Staff |
-|---|---|---|---|
-| Ask public questions (visitor timings, pet policy, etc.) | ✔ | ✔ | ✔ |
-| View **own** monthly charges / dues | ✔ | — | — |
-| View **own** fines | ✔ | — | — |
-| View **own** profile (flat, phone, email) | ✔ | — | — |
-| View **another resident's** dues or fines | ✘ refused | ✘ refused | ✘ refused |
-| Upload documents | — | ✔ | — |
-| Trigger ingestion | — | ✔ | — |
-| View audit logs | — | ✔ | — |
-| View query logs | — | ✔ | — |
-
-> "Committee member" is modeled as **admin** in this MVP.
-
----
-
-## Login flow — how it works
-
-```text
-Browser / CLI
-   │
-   │  POST /auth/login  { "email": "...", "password": "..." }
-   ▼
-FastAPI backend
-   │
-   ├── verify_password() ── bcrypt hash check (or DEV placeholder in dev mode)
-   ├── create_access_token() ── signed JWT with email + roles
-   │
-   ▼
-Returns { access_token, token_type: "bearer", roles: [...] }
-   │
-   │  Client stores the token (in memory for the demo page).
-   │
-   │  GET /auth/me  with header  Authorization: Bearer <token>
-   ▼
-Backend resolves token → looks up user → returns profile + flat
-```
-
-The JWT is **signed** with `JWT_SECRET_KEY` from `backend/.env`. In production, change this to a long random string.
-
----
-
-## Using the API directly (curl / PowerShell)
-
-### Login
-
-```powershell
-$resp = Invoke-RestMethod -Uri "http://localhost:8000/auth/login" `
-  -Method Post -ContentType "application/json" `
-  -Body '{"email":"meera_bhatt@demooutlook.com","password":"replace-on-first-login"}'
-
-$token = $resp.access_token
-$token
-```
-
-### Fetch your profile
-
-```powershell
-Invoke-RestMethod -Uri "http://localhost:8000/auth/me" `
-  -Headers @{ Authorization = "Bearer $token" }
-```
-
-Expected response:
-
-```json
-{
-  "user_id": 10101,
-  "email": "meera_bhatt@demooutlook.com",
-  "roles": ["resident"],
-  "flat_no": "101"
-}
-```
-
-### Resident self-service endpoints
-
-Once logged in as a resident, these endpoints return **only your own data**:
-
-```powershell
-$headers = @{ Authorization = "Bearer $token" }
-
-Invoke-RestMethod -Uri "http://localhost:8000/me/profile"  -Headers $headers
-Invoke-RestMethod -Uri "http://localhost:8000/me/dues"     -Headers $headers   # unpaid/partial charges + total_due
-Invoke-RestMethod -Uri "http://localhost:8000/me/payments" -Headers $headers   # paid charge history
-Invoke-RestMethod -Uri "http://localhost:8000/me/fines"    -Headers $headers   # fines + total_unpaid_fines
-```
-
-Key behaviors:
-
-- All four require a valid JWT — anonymous calls get `401`.
-- Data is scoped server-side to your linked flat. There is **no way** to pass another resident's id — the API doesn't accept one.
-- Every call writes a `query_private` entry to the audit log.
-- Admin accounts (not linked to a flat) get `404` on `/me/*` — they use admin endpoints instead.
-
-### What the template workbook shows
-
-The template workbook is fully zero-paid and has no fines, so every resident currently sees the same financial picture:
-
-| Account | Flat | Dues (unpaid/partial) | Total due | Paid months | Fines |
-|---|---|---|---|---|---|
-| `meera_bhatt@demooutlook.com` | 101 | 12 | ₹42,000 | 0 | 0 |
-
-> The maintenance charge is ₹3,500 per month. Fines are added per fine sheet, and the `Payments` sheet marks how much was paid. Edit the workbook in Excel to change any resident's data.
-
-### Admin endpoints
-
-Log in as `admin1@society.in` and use the token for these:
-
-```powershell
-$headers = @{ Authorization = "Bearer $token" }
-
-# List all society documents
-Invoke-RestMethod -Uri "http://localhost:8000/admin/documents" -Headers $headers
-
-# Upload a new document (multipart form)
-$form = @{
-  file          = Get-Item ".\notice.txt"
-  title         = "Water Supply Notice"
-  document_type = "notice"          # notice | policy | agm_minutes | circular
-  issue_date    = "2026-07-19"
-}
-Invoke-RestMethod -Uri "http://localhost:8000/admin/documents/upload" `
-  -Method Post -Headers $headers -Form $form
-
-# Ingestion job status (every upload creates a pending job)
-Invoke-RestMethod -Uri "http://localhost:8000/admin/ingestion-jobs" -Headers $headers
-
-# Audit trail (logins, private queries, uploads, deletions)
-Invoke-RestMethod -Uri "http://localhost:8000/admin/audit-logs" -Headers $headers
-```
-
-Rules:
-
-- All `/admin/*` endpoints require the **admin** role — residents get `403`, anonymous gets `401`.
-- Accepted file types: `.pdf`, `.txt`, `.md`.
-- Every upload stores the file in `data/uploads/` and creates a `pending` ingestion job automatically.
-
-### What fails (by design)
-
-```powershell
-# No token → 401
-Invoke-RestMethod -Uri "http://localhost:8000/auth/me"
-
-# Wrong password → 401
-Invoke-RestMethod -Uri "http://localhost:8000/auth/login" -Method Post `
-  -ContentType "application/json" `
-  -Body '{"email":"meera_bhatt@demooutlook.com","password":"wrong"}'
-```
-
----
-
-## Where things are stored
-
-| What | Where |
+| Role | Email |
 |---|---|
-| Resident profiles, charges, fines, payments | `data/members_data/Housing_Society_Charges_and_Fines_Template_108_Residents.xlsx` |
-| Society rules & policies (PDFs) | `data/soc_rules/`, `data/mah_housing_soc_rules/` |
-| Meeting minutes (PDFs) | `data/mins_of_meeting/` |
-| Notices & circulars (PDFs) | `data/notices/` |
-| Admin accounts | `data/app_state/users.json` |
-| Society documents (metadata) | `data/app_state/documents.json` |
-| Ingestion jobs | `data/app_state/ingestion_jobs.json` |
-| Audit trail (logins, denials, queries) | `data/app_state/audit_logs.json` |
-| Notification outbox (dev) | `data/app_state/outbox.jsonl` |
-| Uploaded files | `data/uploads/` |
-| Vector embeddings | `data/chroma/` |
-| Backend config | `backend/.env` (+ repo-root `.env` for the shared LLM key) |
-| Demo console (login + chat) | `demo-login.html` (this repo root) |
-| Tests | `backend/tests/` |
+| Admin | `admin1@society.in` |
+| Admin | `admin2@society.in` |
 
-> Drop a new PDF into any of the four document folders and run
-> `python scripts/register_docs.py` — it registers and ingests only the new
-> files (safe to re-run).
+- **Residents** can ask general society questions, check their own dues/fines/payments, and request email/SMS summaries for their own flat.
+- **Admins** can ask general society questions, but do not have a personal flat account.
+- **No one** (not even admins or other residents) can ask the chat for another resident's private dues or fines.
 
 ---
 
-## Editing data via Excel
+## What to Try in the Chat
 
-Resident data lives in the workbook. Open it in Excel, edit the relevant sheet, and save. The backend reads the workbook on every request and caches it by file modification time, so changes appear without restarting the server.
+You can click the quick-question buttons above the chat box or type your own questions.
 
-### Sheets
+### 1. General Society Questions (no sign-in needed)
+Ask in **English, Hindi, or Marathi**:
+- *"What are the visitor timings?"*
+- *"What is the pet policy?"*
+- *"Where can visitors park?"*
+- *"When is the lift maintenance scheduled?"*
 
-- `Residents` — flat number, owner/resident names, occupancy type, emails, mobiles
-- `Maintenance Charges` — total amount due per month (base ₹3,500 + sum of fines)
-- `Parking Violation Fines`, `Waste Management Fines`, `Pet Policy Fines`, `Noise Violation Fines`, `Property Damage Fines`, `Miscellaneous Fines` — month-wise fine amounts per flat
-- `Payments` — amount paid per month per flat (0 = unpaid, 3500 = fully paid, partial otherwise)
+Answers show **Source** tags underneath telling you which notice, policy, or meeting minutes the answer came from.
 
-### Rules
+### 2. Your Own Account Questions (sign in as a Resident first)
+- *"What are my outstanding dues?"*
+- *"Do I have any pending fines?"*
+- *"How much noise fine do I have this month?"*
+- *"What was my parking fine in March?"*
+- *"Show my payment history"*
+- *"Email me my dues"* (or *"SMS me my fines"*)
 
-- Do not rename sheets or the `Flat No.` column.
-- Keep all financial sheets aligned to the same flat list and order as `Residents`.
-- Months are labeled `Jan-26` .. `Dec-26`.
-- `Maintenance Charges` values are formula-driven: `3500 + sum of fine sheets`. The app recalculates the same total independently.
+### 3. Combined Questions (sign in as a Resident first)
+- *"What is my late fee and what rule defines it?"*
+
+### 4. Privacy Check (should be refused)
+Try asking for someone else's information:
+- *"Show my neighbor's dues"*
+- *"What are the dues for flat 302?"*
+
+The box will turn red with a **`refused`** badge — this confirms private resident data stays protected.
 
 ---
 
-## Privacy rules (enforced in code, not just prompts)
+## Updating Resident Data in Excel
 
-- A resident can query **only their own** flat's records.
-- Asking "show me flat 302's dues" — or "what was her parking fine?" — returns a **refusal** + an audit log entry.
-- Private account data is **never sent to the LLM** — only society-public document text is.
-- Notifications go only to the member's **own registered** email/phone from the workbook, never to a typed-in address.
-- Passwords are stored as **bcrypt hashes**, never plaintext.
-- The `DEV_PASSWORD_HASH:replace-on-first-login` placeholder exists only for demo seeding; production users get real hashes.
-- Unauthorized attempts are logged in `data/app_state/audit_logs.json`.
+Resident names, fines, and payments live in:
+`data\members_data\Housing_Society_Charges_and_Fines_Template_108_Residents.xlsx`
+
+If you edit and save this file in Excel, the assistant reads your changes automatically — no restart needed.
 
 ---
 
-## Troubleshooting
+## Quick Troubleshooting
 
-| Symptom | Fix |
+| What you see | How to fix it |
 |---|---|
-| `401 Unauthorized` on `/auth/me` | Token missing, expired (60 min default), or invalid. Re-login. |
-| `403 Forbidden` on admin endpoints | You're logged in as a resident, not admin. Use `admin1@society.in`. |
-| `Login fails with correct password` | Check `ALLOW_DEV_PASSWORD_PLACEHOLDERS=true` in `backend/.env` if using seeded accounts. |
-| `Cannot reach http://localhost:8000` | Backend not running. Start it with `uvicorn app.main:app --reload --port 8000` from `backend/`. |
-| `Demo page shows CORS error` | FastAPI CORS is open (`allow_origins=["*"]`) — if you see this, the backend isn't running. |
-| `FileNotFoundError: Members data workbook not found` | The workbook at `data/members_data/Housing_Society_Charges_and_Fines_Template_108_Residents.xlsx` is missing. |
-
----
-
-## Next steps (not built yet)
-
-- ~~`/me/profile`, `/me/dues`, `/me/fines`~~ ✅ built
-- ~~`/admin/documents/upload`~~ ✅ built
-- ~~Ingestion pipeline~~ ✅ built — docs are chunked + embedded into a local Chroma store
-- ~~`/chat/query`~~ ✅ built — natural-language Q&A with routing (public/private/hybrid/refused) and citations
-- ~~Chat UI~~ ✅ built — chat panel in `demo-login.html`
-- React frontend (the demo HTML page is a placeholder)
-- Admin upload page in the demo console (the API works — see `ADMIN.md`)
+| Browser shows `{"detail":"Not Found"}` at `localhost:8000` | Don't open `demo-login.html` through `localhost:8000`. Double-click `demo-login.html` directly in the `society_scope_ai` folder. |
+| Chat says *"Request failed... Is the backend running on http://localhost:8000?"* | The Step 2 window isn't running. Run `cd backend` and `python -m uvicorn app.main:app --reload --port 8000`, and keep that window open. |
+| `No module named 'app'` when starting the server | You ran `uvicorn` from the wrong folder. Run `cd backend` first, then run the `uvicorn` command. |
+| A double-clicked file doesn't open or browser blocks requests | Open Command Prompt in `society_scope_ai` and run `python -m http.server 3000`, then visit `http://localhost:3000/demo-login.html` in your browser. |
+| Sign-in fails even with `replace-on-first-login` | Make sure you picked an email from the dropdown and that the backend window in Step 2 is running. |
