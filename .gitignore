@@ -1,4 +1,6 @@
 .env
+**/.env
+**/.env.*
 
 # Runtime/generated data that should not be committed.
 data/

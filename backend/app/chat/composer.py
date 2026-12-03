@@ -103,7 +103,12 @@ def _has_latin_keywords(question: str) -> bool:
     )
 
 
-def compose_public(question: str, chunks: list[RetrievedChunk]) -> str:
+def compose_public(
+    question: str,
+    chunks: list[RetrievedChunk],
+    *,
+    allow_broad_summary: bool = False,
+) -> str:
     """Grounded public answer from retrieved chunks.
 
     LLM when configured (strict grounding prompt), deterministic extractor
@@ -113,7 +118,7 @@ def compose_public(question: str, chunks: list[RetrievedChunk]) -> str:
         return templates.MISSING_DOCUMENT_MESSAGE
 
     body = _extract_relevant_sentences(question, chunks)
-    if not body and _has_latin_keywords(question):
+    if not body and not allow_broad_summary and _has_latin_keywords(question):
         # Domain guard: English question, no keyword overlap in the corpus.
         return templates.MISSING_DOCUMENT_MESSAGE
 
@@ -123,16 +128,22 @@ def compose_public(question: str, chunks: list[RetrievedChunk]) -> str:
             return answer
 
     if not body:
-        # Cross-lingual question (e.g. Marathi) against an English corpus:
-        # keyword overlap can't apply; trust the multilingual retrieval.
-        body = " ".join(_sentences_of(chunks[0].text)[:3])
+        # Cross-lingual (e.g. Marathi) or broad latest-document summary:
+        # pull meaningful sentences from the retrieved chunks.
+        sents = _sentences_of(chunks[0].text)
+        if len(chunks) > 1 and len(sents) < 2:
+            sents.extend(_sentences_of(chunks[1].text))
+        body = " ".join(sents[:3])
 
     sources = ", ".join(dict.fromkeys(c.title for c in chunks[:3]))
     return f"{body}\n\n(Source: {sources})"
 
 
 def _compose_public_llm(question: str, chunks: list[RetrievedChunk]) -> str | None:
-    context = "\n\n".join(f"[{c.title}]\n{c.text}" for c in chunks[:4])
+    context = "\n\n".join(
+        f"[{c.title} | Issue Date: {c.issue_date or 'unknown'}]\n{c.text}"
+        for c in chunks[:6]
+    )
     messages = [
         {"role": "system", "content": templates.PUBLIC_PROMPT_SYSTEM},
         {"role": "user", "content": f"Question: {question}\n\nContext:\n{context}"},

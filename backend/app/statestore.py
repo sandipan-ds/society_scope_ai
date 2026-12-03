@@ -290,3 +290,91 @@ def add_audit_log(user_id: int | None, action: str, details: str | None = None) 
 def list_audit_logs(limit: int = 100) -> list[dict[str, Any]]:
     logs = _load("audit_logs")
     return logs[-limit:][::-1]
+
+
+# ---------------------------------------------------------------------------
+# Committee meeting requests
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class StateMeetingRequest:
+    id: int
+    flat_no: str
+    resident_name: str
+    resident_email: str
+    resident_phone: str
+    topic: str
+    reason: str
+    preferred_date: str | None = None
+    preferred_time: str | None = None
+    status: str = "pending"  # pending | accepted | modified | rejected
+    scheduled_date: str | None = None
+    scheduled_time: str | None = None
+    duration_minutes: int | None = None
+    rejection_reason: str | None = None
+    reviewed_by: int | None = None
+    reviewed_at: str | None = None
+    created_at: str = field(default_factory=_now_iso)
+
+
+def list_meeting_requests(flat_no: str | None = None) -> list[StateMeetingRequest]:
+    rows = _load("meeting_requests")
+    if flat_no is not None:
+        target = flat_no.lstrip("0")
+        rows = [r for r in rows if str(r.get("flat_no", "")).lstrip("0") == target]
+    return [StateMeetingRequest(**r) for r in reversed(rows)]
+
+
+def get_meeting_request(request_id: int) -> StateMeetingRequest | None:
+    for r in _load("meeting_requests"):
+        if r.get("id") == request_id:
+            return StateMeetingRequest(**r)
+    return None
+
+
+def create_meeting_request(
+    *,
+    flat_no: str,
+    resident_name: str,
+    resident_email: str,
+    resident_phone: str,
+    topic: str,
+    reason: str,
+    preferred_date: str | None = None,
+    preferred_time: str | None = None,
+) -> StateMeetingRequest:
+    rows = _load("meeting_requests")
+    req = StateMeetingRequest(
+        id=_next_id(rows),
+        flat_no=flat_no,
+        resident_name=resident_name,
+        resident_email=resident_email,
+        resident_phone=resident_phone,
+        topic=topic,
+        reason=reason,
+        preferred_date=preferred_date,
+        preferred_time=preferred_time,
+    )
+    rows.append(asdict(req))
+    _save("meeting_requests", rows)
+    return req
+
+
+def update_meeting_request(req: StateMeetingRequest) -> StateMeetingRequest:
+    rows = _load("meeting_requests")
+    for i, r in enumerate(rows):
+        if r.get("id") == req.id:
+            rows[i] = asdict(req)
+            _save("meeting_requests", rows)
+            return req
+    raise ValueError(f"Meeting request {req.id} not found")
+
+
+def delete_meeting_request(request_id: int) -> bool:
+    rows = _load("meeting_requests")
+    filtered = [r for r in rows if r.get("id") != request_id]
+    if len(filtered) == len(rows):
+        return False
+    _save("meeting_requests", filtered)
+    return True

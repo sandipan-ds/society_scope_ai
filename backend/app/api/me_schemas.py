@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ProfileResponse(BaseModel):
@@ -47,3 +47,27 @@ class FinesResponse(BaseModel):
     flat_no: str
     total_unpaid_fines: float
     items: list[FineItem]
+
+
+class MeetingRequestCreate(BaseModel):
+    topic: str = Field(min_length=2, max_length=200)
+    reason: str = Field(min_length=2, max_length=1000)
+    preferred_date: str | None = Field(default=None, max_length=50)
+    preferred_time: str | None = Field(default=None, max_length=50)
+
+
+class MeetingRequestOut(BaseModel):
+    id: int
+    flat_no: str
+    resident_name: str
+    topic: str
+    reason: str
+    preferred_date: str | None
+    preferred_time: str | None
+    status: str
+    scheduled_date: str | None
+    scheduled_time: str | None
+    duration_minutes: int | None
+    rejection_reason: str | None
+    created_at: str
+    reviewed_at: str | None

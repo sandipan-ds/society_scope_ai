@@ -11,6 +11,8 @@ scripts/
 *.md
 .env
 .env.*
+**/.env
+**/.env.*
 demo-login.html
 docker-compose.yml
 Dockerfile

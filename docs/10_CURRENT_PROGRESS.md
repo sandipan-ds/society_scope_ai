@@ -110,7 +110,11 @@ Status markers used here:
 
 | Area | Status | Notes |
 |---|---|---|
-| Query router | ✅ | `app/chat/router.py` — deterministic rule-based classify → public/private/hybrid/refused BEFORE any data access or LLM call; plain 3-4 digit flat numbers; guarded "another resident" policy-language false positive |
+| Query router | ✅ | `app/chat/router.py` — deterministic rule-based classify → public/private/hybrid/refused BEFORE any data access or LLM call; plain 3-4 digit flat numbers; guarded "another resident" policy-language false positive; committee meeting requests routed to private |
+| Greetings & off-topic guardrails | ✅ | `app/guardrails/__init__.py` — pure greetings/small-talk allowed; off-topic requests (weather, traffic, music/mantras, sports, coding) blocked deterministically before retrieval or LLM |
+| Date-aware latest-doc retrieval | ✅ | `app/retrieval/search.py` — latest meeting/document update and named Month+Year AGM queries pull chunks sorted by `issue_date` descending |
+| Committee meeting workflow | ✅ | `app/notify/meetings.py` + `app/statestore.py` (`meeting_requests.json`) + `/me/meetings` + `/admin/meetings/{id}/{accept,reject}` + multi-turn chat flow; notifies committee on submit and member on accept/modify (date, time, duration) or reject (optional reason) |
+| Local vs. cloud LLM split | ✅ | `backend/.env` configured for local Ollama (`gemma-4-e2b-it:latest`) while root `.env` uses `LLM_PROVIDER=nim` for cloud deployment (`**/.env` excluded in `.dockerignore`) |
 | Public answer flow | ✅ | `app/chat/orchestrator.py` + `composer.py` — LLM-phrased grounded answers with deterministic two-stage extractor (chunk-coverage + max-IDF + coverage bonus + next-sentence continuation) as fallback; keyword-overlap domain guard; citations stripped on fallback |
 | LLM integration | ✅ | `app/chat/llm.py` — OpenRouter (OpenAI-compatible) client; used ONLY for public answers; private data never sent; key read from repo-root `.env` |
 | Private answer flow | ✅ | `app/chat/private_context.py` + `private_query.py` — scoped workbook answers; granular intents: fine type × month, any-fine, total charges, payment status, payment history, notify |

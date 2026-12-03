@@ -47,7 +47,7 @@ into the image).
 |---|---|---|
 | `JWT_SECRET_KEY` | `change-me-in-prod` | long random string |
 | `ALLOW_DEV_PASSWORD_PLACEHOLDERS` | `true` | `false` (requires real per-user passwords — see note) |
-| `LLM_PROVIDER` | `openrouter` | `nim` (uses the NIM→Nemotron→OpenRouter-free chain) or keep openrouter |
+| `LLM_PROVIDER` | `openrouter` (or `ollama` in `backend/.env`) | `nim` (uses the NIM→Nemotron→OpenRouter-free chain; keep local `backend/.env` ignored via `**/.env` in `.dockerignore`) |
 | `APP_ENV` | `local` | `prod` |
 
 > Note: with `ALLOW_DEV_PASSWORD_PLACEHOLDERS=false`, the workbook-resident

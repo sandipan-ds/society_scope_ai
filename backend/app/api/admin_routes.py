@@ -8,21 +8,25 @@ from datetime import date, datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.auth.dependencies import require_admin
 from app.config.settings import get_settings
+from app.notify.meetings import accept_meeting_request, reject_meeting_request
 from app.statestore import (
     StateDocument,
     StateIngestionJob,
+    StateMeetingRequest,
     add_audit_log,
     create_document,
     create_ingestion_job,
     delete_document,
+    delete_meeting_request,
     get_document,
     list_audit_logs,
     list_documents,
     list_ingestion_jobs,
+    list_meeting_requests,
     update_document,
     update_ingestion_job,
 )
@@ -203,3 +207,104 @@ def send_due_reminders(admin: WorkbookUser = AdminUser) -> NotifyResult:
 def list_logs(admin: WorkbookUser = AdminUser, limit: int = 100) -> list[dict]:
     limit = min(max(limit, 1), 500)
     return list_audit_logs(limit)
+
+
+# ---------------------------------------------------------------------------
+# Committee meeting requests
+# ---------------------------------------------------------------------------
+
+
+class AdminMeetingOut(BaseModel):
+    id: int
+    flat_no: str
+    resident_name: str
+    resident_email: str
+    topic: str
+    reason: str
+    preferred_date: str | None
+    preferred_time: str | None
+    status: str
+    scheduled_date: str | None
+    scheduled_time: str | None
+    duration_minutes: int | None
+    rejection_reason: str | None
+    reviewed_by: int | None
+    reviewed_at: str | None
+    created_at: str
+
+
+class MeetingAcceptIn(BaseModel):
+    scheduled_date: str | None = Field(default=None, max_length=50)
+    scheduled_time: str | None = Field(default=None, max_length=50)
+    duration_minutes: int = Field(default=30, ge=5, le=480)
+
+
+class MeetingRejectIn(BaseModel):
+    reason: str | None = Field(default=None, max_length=500)
+
+
+def _admin_meeting_out(m: StateMeetingRequest) -> AdminMeetingOut:
+    return AdminMeetingOut(
+        id=m.id,
+        flat_no=m.flat_no,
+        resident_name=m.resident_name,
+        resident_email=m.resident_email,
+        topic=m.topic,
+        reason=m.reason,
+        preferred_date=m.preferred_date,
+        preferred_time=m.preferred_time,
+        status=m.status,
+        scheduled_date=m.scheduled_date,
+        scheduled_time=m.scheduled_time,
+        duration_minutes=m.duration_minutes,
+        rejection_reason=m.rejection_reason,
+        reviewed_by=m.reviewed_by,
+        reviewed_at=m.reviewed_at,
+        created_at=m.created_at,
+    )
+
+
+@router.get("/meetings", response_model=list[AdminMeetingOut])
+def list_committee_meetings(admin: WorkbookUser = AdminUser) -> list[AdminMeetingOut]:
+    return [_admin_meeting_out(m) for m in list_meeting_requests()]
+
+
+@router.post("/meetings/{request_id}/accept", response_model=AdminMeetingOut)
+def accept_committee_meeting(
+    request_id: int,
+    payload: MeetingAcceptIn,
+    admin: WorkbookUser = AdminUser,
+) -> AdminMeetingOut:
+    try:
+        req = accept_meeting_request(
+            admin,
+            request_id,
+            scheduled_date=payload.scheduled_date,
+            scheduled_time=payload.scheduled_time,
+            duration_minutes=payload.duration_minutes,
+        )
+    except LookupError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting request not found")
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc))
+    return _admin_meeting_out(req)
+
+
+@router.post("/meetings/{request_id}/reject", response_model=AdminMeetingOut)
+def reject_committee_meeting(
+    request_id: int,
+    payload: MeetingRejectIn,
+    admin: WorkbookUser = AdminUser,
+) -> AdminMeetingOut:
+    try:
+        req = reject_meeting_request(admin, request_id, reason=payload.reason)
+    except LookupError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting request not found")
+    return _admin_meeting_out(req)
+
+
+@router.delete("/meetings/{request_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_committee_meeting(request_id: int, admin: WorkbookUser = AdminUser) -> Response:
+    if not delete_meeting_request(request_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting request not found")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

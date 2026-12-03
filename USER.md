@@ -85,21 +85,27 @@ replace-on-first-login
 You can click the quick-question buttons above the chat box or type your own questions.
 
 ### 1. General Society Questions (no sign-in needed)
-Ask in **English, Hindi, or Marathi**:
+Say hello or ask in **English, Hindi, or Marathi**:
+- *"Hello"* / *"I am good, how about you?"*
 - *"What are the visitor timings?"*
+- *"What are the latest meeting updates?"*
 - *"What is the pet policy?"*
 - *"Where can visitors park?"*
 - *"When is the lift maintenance scheduled?"*
 
-Answers show **Source** tags underneath telling you which notice, policy, or meeting minutes the answer came from.
+Answers show **Source** tags underneath telling you which notice, policy, or meeting minutes the answer came from. Off-topic questions (like weather, traffic, or playing music/mantras) are blocked so the assistant stays focused on society matters.
 
-### 2. Your Own Account Questions (sign in as a Resident first)
+### 2. Your Own Account Questions & Meeting Requests (sign in as a Resident first)
 - *"What are my outstanding dues?"*
 - *"Do I have any pending fines?"*
 - *"How much noise fine do I have this month?"*
 - *"What was my parking fine in March?"*
 - *"Show my payment history"*
 - *"Email me my dues"* (or *"SMS me my fines"*)
+- *"I want to request a meeting with the committee about water leakage on 2026-12-15 at 6:00 PM"* (or use the **My committee meetings** form on the left)
+- *"What is the status of my meeting request?"*
+
+> **Committee / Admin users:** Sign in as `admin1@society.in` to view incoming **Committee meeting requests** on the left panel, confirm or modify the date/time/duration, or reject with a reason (the resident is notified automatically).
 
 ### 3. Combined Questions (sign in as a Resident first)
 - *"What is my late fee and what rule defines it?"*

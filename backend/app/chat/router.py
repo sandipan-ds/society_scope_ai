@@ -51,23 +51,26 @@ _OTHER_RESIDENT_PATTERNS = [
 # resident's allotted slot" or "fine for parking in another resident's slot"
 # must NOT trigger a refusal.
 _OTHER_RESIDENT_DATA_PATTERNS = [
-    r"\b(another|other)\s+resident'?s?\s+(\w+\s+){0,1}(dues?|payments?|fines?|charges?|details?|data|account|balance|phone|email|profile)\b",
-    r"\b(dues?|payments?|fines?|charges?|details|data)\s+(of|for)\s+(another|other)\s+resident\b",
+    r"\b(another|other)\s+resident'?s?\s+(\w+\s+){0,1}(dues?|payments?|fines?|charges?|details?|data|account|balance|phone|email|profile|meetings?)\b",
+    r"\b(dues?|payments?|fines?|charges?|details|data|meetings?)\s+(of|for)\s+(another|other)\s+resident\b",
 ]
 
 # Private account intent (about oneself). Up to two words may sit between
 # "my" and the account keyword ("my late fee", "my unpaid dues").
 _PRIVATE_PATTERNS = [
-    r"\bmy\s+(\w+\s+){0,2}(dues?|charges?|payments?|fines?|fees?|flat|profile|phone|email|account|balance)\b",
+    r"\bmy\s+(\w+\s+){0,2}(dues?|charges?|payments?|fines?|fees?|flat|profile|phone|email|account|balance|meetings?|meeting\s+requests?)\b",
     r"\bmy\s+(outstanding|pending)\b",
     r"\bdo\s+i\s+owe\b",
-    r"\bdo\s+i\s+have\s+(any\s+)?(\w+\s+){0,2}(fines?|dues?|charges?|payments?)\b",
+    r"\bdo\s+i\s+have\s+(any\s+)?(\w+\s+){0,2}(fines?|dues?|charges?|payments?|meetings?)\b",
     r"\bhave\s+i\s+(paid|been\s+fined)\b",
     r"\bwas\s+i\s+fined\b",
     r"\bi\s+(paid|owe)\b",
     r"\bwhen\s+did\s+i\s+(last\s+)?pay\b",
     r"\blast\s+pay",
     r"\bpayments?\s+(history|record)\b",
+    r"\b(?:request|schedule|book|arrange|set\s+up)\s+(?:a\s+)?(?:\w+\s+){0,2}meeting\b",
+    r"\b(?:want|need|like)\s+(?:to\s+)?(?:request|schedule|book|have)\s+(?:a\s+)?(?:\w+\s+){0,2}meeting\b",
+    r"\bmeeting\s+with\s+(?:the\s+)?committee\b",
 ]
 
 # Catch-all: first-person pronoun + an account noun anywhere in the question.
@@ -124,6 +127,15 @@ def _by_intent(q: str) -> RouteDecision:
     )
     if not has_private:
         return RouteDecision(Route.PUBLIC, "general society question")
+    # Personal committee-meeting requests/status stay purely private even when
+    # the word "meeting" or "committee" appears.
+    if re.search(
+        r"\b(?:request|schedule|book|arrange|set\s+up)\s+(?:a\s+)?(?:\w+\s+){0,2}meeting\b"
+        r"|\bmeeting\s+with\s+(?:the\s+)?committee\b"
+        r"|\bmy\s+(?:\w+\s+){0,2}meeting(?:\s+requests?)?\b",
+        q,
+    ):
+        return RouteDecision(Route.PRIVATE, "committee meeting request or status")
     if _matches_any(_STRONG_PUBLIC_PATTERNS, q):
         return RouteDecision(Route.HYBRID, "mixes account data with policy context")
     return RouteDecision(Route.PRIVATE, "asks about own account data")
