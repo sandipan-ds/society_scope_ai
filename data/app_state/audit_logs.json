@@ -53800,5 +53800,320 @@
     "action": "query_private",
     "details": "chat hybrid: 'Was I fined under the parking policy?'",
     "created_at": "2026-12-03T10:18:16.536068+00:00"
+  },
+  {
+    "id": 7687,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat greeting: 'hello'",
+    "created_at": "2026-12-03T12:35:03.887414+00:00"
+  },
+  {
+    "id": 7688,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat greeting: 'Hi!'",
+    "created_at": "2026-12-03T12:35:03.970795+00:00"
+  },
+  {
+    "id": 7689,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat greeting: 'how are you?'",
+    "created_at": "2026-12-03T12:35:04.053510+00:00"
+  },
+  {
+    "id": 7690,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat greeting: 'I am good how about you?'",
+    "created_at": "2026-12-03T12:35:04.133227+00:00"
+  },
+  {
+    "id": 7691,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat greeting: 'thank you'",
+    "created_at": "2026-12-03T12:35:04.253611+00:00"
+  },
+  {
+    "id": 7692,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat off-topic blocked: \"hello, what's the weather today?\"",
+    "created_at": "2026-12-03T12:35:04.348642+00:00"
+  },
+  {
+    "id": 7693,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat off-topic blocked: \"what's the weather today\"",
+    "created_at": "2026-12-03T12:35:04.456329+00:00"
+  },
+  {
+    "id": 7694,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat off-topic blocked: 'play gayatri mantra'",
+    "created_at": "2026-12-03T12:35:04.566171+00:00"
+  },
+  {
+    "id": 7695,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat off-topic blocked: 'can you update about traffic today'",
+    "created_at": "2026-12-03T12:35:04.671372+00:00"
+  },
+  {
+    "id": 7696,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the latest meeting updates?'",
+    "created_at": "2026-12-03T12:35:08.991862+00:00"
+  },
+  {
+    "id": 7697,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What did the June 2026 AGM decide?'",
+    "created_at": "2026-12-03T12:35:09.111091+00:00"
+  },
+  {
+    "id": 7698,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the latest updates to the documents?'",
+    "created_at": "2026-12-03T12:35:09.236486+00:00"
+  },
+  {
+    "id": 7699,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-12-03T12:35:10.853257+00:00"
+  },
+  {
+    "id": 7700,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-12-03T12:35:10.970293+00:00"
+  },
+  {
+    "id": 7701,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='I want to request a meeting with the committee about parking'",
+    "created_at": "2026-12-03T12:35:11.072775+00:00"
+  },
+  {
+    "id": 7702,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-12-03T12:35:11.176248+00:00"
+  },
+  {
+    "id": 7703,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-12-03T12:35:11.291399+00:00"
+  },
+  {
+    "id": 7704,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat meeting prompt for details",
+    "created_at": "2026-12-03T12:35:11.421089+00:00"
+  },
+  {
+    "id": 7705,
+    "user_id": 10101,
+    "action": "meeting_request_create",
+    "details": "req_id=1 flat=101",
+    "created_at": "2026-12-03T12:35:11.637819+00:00"
+  },
+  {
+    "id": 7706,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat meeting submit: 'Water tank leakage near flat 101 needs urgent repair'",
+    "created_at": "2026-12-03T12:35:11.725506+00:00"
+  },
+  {
+    "id": 7707,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/meetings",
+    "created_at": "2026-12-03T12:35:11.824184+00:00"
+  },
+  {
+    "id": 7708,
+    "user_id": 1,
+    "action": "meeting_request_accepted",
+    "details": "req_id=1 flat=101 date=2026-12-15 time=6:00 PM duration=45m",
+    "created_at": "2026-12-03T12:35:11.943055+00:00"
+  },
+  {
+    "id": 7709,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: 'What is the status of my meeting request?'",
+    "created_at": "2026-12-03T12:35:12.058475+00:00"
+  },
+  {
+    "id": 7710,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-12-03T12:35:12.171614+00:00"
+  },
+  {
+    "id": 7711,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-12-03T12:35:12.304023+00:00"
+  },
+  {
+    "id": 7712,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-12-03T12:35:12.428302+00:00"
+  },
+  {
+    "id": 7713,
+    "user_id": 10101,
+    "action": "meeting_request_create",
+    "details": "req_id=1 flat=101",
+    "created_at": "2026-12-03T12:35:12.578162+00:00"
+  },
+  {
+    "id": 7714,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat meeting submit: 'EV charger installation'",
+    "created_at": "2026-12-03T12:35:12.676639+00:00"
+  },
+  {
+    "id": 7715,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/meetings",
+    "created_at": "2026-12-03T12:35:12.800349+00:00"
+  },
+  {
+    "id": 7716,
+    "user_id": 10102,
+    "action": "query_private",
+    "details": "me/meetings",
+    "created_at": "2026-12-03T12:35:12.931411+00:00"
+  },
+  {
+    "id": 7717,
+    "user_id": 1,
+    "action": "meeting_request_modified",
+    "details": "req_id=1 flat=101 date=2026-12-21 time=7:00 PM duration=30m",
+    "created_at": "2026-12-03T12:35:13.063853+00:00"
+  },
+  {
+    "id": 7718,
+    "user_id": 10102,
+    "action": "meeting_request_create",
+    "details": "req_id=2 flat=102",
+    "created_at": "2026-12-03T12:35:13.215421+00:00"
+  },
+  {
+    "id": 7719,
+    "user_id": 1,
+    "action": "meeting_request_rejected",
+    "details": "req_id=2 flat=102",
+    "created_at": "2026-12-03T12:35:13.344366+00:00"
+  },
+  {
+    "id": 7720,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-12-03T12:41:40.103450+00:00"
+  },
+  {
+    "id": 7721,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/meetings",
+    "created_at": "2026-12-03T12:41:40.271714+00:00"
+  },
+  {
+    "id": 7722,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/fines",
+    "created_at": "2026-12-03T12:41:40.379095+00:00"
+  },
+  {
+    "id": 7723,
+    "user_id": 10101,
+    "action": "query_public",
+    "details": "chat greeting: 'hello'",
+    "created_at": "2026-12-03T12:41:44.862120+00:00"
+  },
+  {
+    "id": 7724,
+    "user_id": 10101,
+    "action": "query_public",
+    "details": "chat off-topic blocked: \"what's the weather today?\"",
+    "created_at": "2026-12-03T12:41:56.110719+00:00"
+  },
+  {
+    "id": 7725,
+    "user_id": 10101,
+    "action": "query_public",
+    "details": "chat public: 'can you book a tarin ticket for me?'",
+    "created_at": "2026-12-03T12:42:16.828429+00:00"
+  },
+  {
+    "id": 7726,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat private: \"what's my garbage fine for the month of july thsi year?\"",
+    "created_at": "2026-12-03T12:42:47.347260+00:00"
+  },
+  {
+    "id": 7727,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/meetings",
+    "created_at": "2026-12-03T12:42:47.453840+00:00"
+  },
+  {
+    "id": 7728,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"Show my neighbor's dues\"",
+    "created_at": "2026-12-03T12:42:59.194842+00:00"
+  },
+  {
+    "id": 7729,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat meeting prompt for details",
+    "created_at": "2026-12-03T12:43:03.085185+00:00"
+  },
+  {
+    "id": 7730,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/meetings",
+    "created_at": "2026-12-03T12:43:03.203622+00:00"
+  },
+  {
+    "id": 7731,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "me/meetings",
+    "created_at": "2026-12-03T12:43:16.580363+00:00"
   }
 ]

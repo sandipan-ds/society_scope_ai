@@ -3,9 +3,10 @@
 Scope guardrail (docs/07_PROMPT_GUARDRAILS.md): used ONLY for public
 document answers. Private account data is never sent to any LLM.
 
-Deployment chain (provider=nim): NIM primary model -> NIM fallback model ->
-OpenRouter :free models (separate quota pool) -> None (deterministic
-composer takes over). Every failure moves to the next step silently.
+Default provider (openrouter): OpenRouter primary + :free models -> NVIDIA NIM
+primary -> NVIDIA NIM fallback -> None (deterministic composer takes over).
+With provider=nim, NVIDIA NIM is tried first and OpenRouter is the fallback.
+With provider=ollama, only the local Ollama endpoint is used.
 """
 from __future__ import annotations
 
@@ -14,67 +15,60 @@ import httpx
 from app.config.settings import get_settings
 
 
+def _openrouter_steps(s) -> list[tuple[str, str, dict]]:
+    if not s.openrouter_api_key:
+        return []
+    headers = {
+        "Authorization": f"Bearer {s.openrouter_api_key}",
+        "Content-Type": "application/json",
+    }
+    url = f"{s.openrouter_base_url.rstrip('/')}/chat/completions"
+    models: list[str] = []
+    for candidate in [s.llm_model, *s.openrouter_free_models]:
+        if candidate and candidate not in models:
+            models.append(candidate)
+    return [(url, m, headers) for m in models]
+
+
+def _nim_steps(s) -> list[tuple[str, str, dict]]:
+    if not s.nim_api_key:
+        return []
+    headers = {
+        "Authorization": f"Bearer {s.nim_api_key}",
+        "Content-Type": "application/json",
+    }
+    url = f"{s.nim_base_url.rstrip('/')}/chat/completions"
+    models: list[str] = []
+    for candidate in [s.nim_model, s.nim_fallback_model]:
+        if candidate and candidate not in models:
+            models.append(candidate)
+    return [(url, m, headers) for m in models]
+
+
+def _chain_steps(s) -> list[tuple[str, str, dict]]:
+    """Ordered (url, model, headers) attempts for the configured provider."""
+    provider = (s.llm_provider or "openrouter").strip().lower()
+    if provider == "ollama":
+        if not s.ollama_model:
+            return []
+        return [
+            (
+                f"{s.ollama_base_url.rstrip('/')}/chat/completions",
+                s.ollama_model,
+                {"Content-Type": "application/json"},
+            )
+        ]
+    if provider == "nim":
+        return _nim_steps(s) + _openrouter_steps(s)
+    # Default: OpenRouter first, then NVIDIA NIM if OpenRouter is missing or fails.
+    return _openrouter_steps(s) + _nim_steps(s)
+
+
 def is_configured() -> bool:
     s = get_settings()
     if not s.llm_enabled:
         return False
-    if s.llm_provider == "ollama":
-        return bool(s.ollama_model)
-    if s.llm_provider == "nim":
-        return bool(s.nim_api_key and s.nim_model)
-    return bool(s.openrouter_api_key and s.llm_model)
-
-
-def _endpoint(s) -> tuple[str, str, dict]:
-    """(url, model, headers) for the configured provider."""
-    if s.llm_provider == "ollama":
-        return (
-            f"{s.ollama_base_url.rstrip('/')}/chat/completions",
-            s.ollama_model,
-            {"Content-Type": "application/json"},
-        )
-    if s.llm_provider == "nim":
-        return (
-            f"{s.nim_base_url.rstrip('/')}/chat/completions",
-            s.nim_model,
-            {
-                "Authorization": f"Bearer {s.nim_api_key}",
-                "Content-Type": "application/json",
-            },
-        )
-    return (
-        f"{s.openrouter_base_url.rstrip('/')}/chat/completions",
-        s.llm_model,
-        {
-            "Authorization": f"Bearer {s.openrouter_api_key}",
-            "Content-Type": "application/json",
-        },
-    )
-
-
-def _chain_steps(s) -> list[tuple[str, str, dict]]:
-    """Ordered (url, model, headers) attempts for the deployment chain."""
-    steps: list[tuple[str, str, dict]] = []
-    if s.llm_provider == "nim":
-        steps.append(
-            (
-                f"{s.nim_base_url.rstrip('/')}/chat/completions",
-                s.nim_model,
-                {"Authorization": f"Bearer {s.nim_api_key}", "Content-Type": "application/json"},
-            )
-        )
-        if s.nim_fallback_model:
-            steps.append((steps[0][0], s.nim_fallback_model, steps[0][2]))
-        if s.openrouter_api_key:
-            or_headers = {
-                "Authorization": f"Bearer {s.openrouter_api_key}",
-                "Content-Type": "application/json",
-            }
-            or_url = f"{s.openrouter_base_url.rstrip('/')}/chat/completions"
-            steps.extend((or_url, m, or_headers) for m in s.openrouter_free_models)
-    else:
-        steps.append(_endpoint(s))
-    return steps
+    return bool(_chain_steps(s))
 
 
 def chat_completion(
@@ -84,29 +78,14 @@ def chat_completion(
     max_tokens: int = 400,
     timeout: float = 60.0,
 ) -> str | None:
-    """Single call to the configured provider. None on any failure."""
-    s = get_settings()
-    if not is_configured():
-        return None
-
-    url, model, headers = _endpoint(s)
-    try:
-        resp = httpx.post(
-            url,
-            headers=headers,
-            json={
-                "model": model,
-                "messages": messages,
-                "temperature": temperature,
-                "max_tokens": max_tokens,
-            },
-            timeout=timeout,
-        )
-        resp.raise_for_status()
-        content = resp.json()["choices"][0]["message"]["content"]
-        return (content or "").strip() or None
-    except Exception:
-        return None
+    """Try the configured provider chain and return the first reply, or None."""
+    reply, _model = chat_completion_chain(
+        messages,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        timeout=timeout,
+    )
+    return reply
 
 
 def chat_completion_chain(
@@ -122,7 +101,7 @@ def chat_completion_chain(
     deterministic composer. Private account data is never sent to any model.
     """
     s = get_settings()
-    if not is_configured():
+    if not s.llm_enabled:
         return None, None
 
     for url, model, headers in _chain_steps(s):

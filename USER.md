@@ -18,27 +18,31 @@ Run this command once before testing so charges and payment records are up to da
 python fill_charges.py
 ```
 
-### Step 2 — Start the app server (keep this window open)
+### Step 2 — Start the assistant (keep this window open)
 
-Run these two commands to start the assistant:
+Run **one** of these commands depending on how you want to test (it starts the server and automatically opens `demo-login.html` in your browser):
 
 ```cmd
-cd backend
-python -m uvicorn app.main:app --reload --port 8000
+run soc_agent api
 ```
 
-Wait a few seconds until you see:
-`Uvicorn running on http://127.0.0.1:8000`
+Other modes you can use:
+- `run soc_agent api` — uses your API key (OpenRouter first, automatic NVIDIA NIM fallback)
+- `run soc_agent ollama` — uses your local Ollama model (`gemma-4-e2b-it:latest`)
+- `run soc_agent no-llm` — runs offline without any AI model
 
+*(In PowerShell, type `.\run.ps1 soc_agent api` / `ollama` / `no-llm`.)*
+
+Wait a few seconds until you see `Uvicorn running on http://127.0.0.1:8000` — the browser opens automatically.
 
 **Important:** Leave this Command Prompt window open in the background while you use the app. Closing it turns the assistant off.
 
-### Step 3 — Open the app in your browser
+### Step 3 — Using the app in your browser
 
-Go to the main `society_scope_ai` folder in File Explorer and **double-click `demo-login.html`**.
+If `demo-login.html` did not open automatically, go to the main `society_scope_ai` folder in File Explorer and **double-click `demo-login.html`**.
 
-It will open in Edge, Chrome, or Firefox with two panels:
-- **Left side:** Sign in (and your account summary once signed in)
+It opens in Edge, Chrome, or Firefox with two panels:
+- **Left side:** Sign in (plus your account summary & committee meeting controls)
 - **Right side:** Chat
 
 > **Note:** Open `demo-login.html` directly from the folder — do **not** type `http://localhost:8000/demo-login.html` into your browser, because that address will show a "Not Found" page.
