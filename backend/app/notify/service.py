@@ -46,38 +46,50 @@ def _record(channel: str, to: str, body: str, subject: str | None, sent_via: str
 
 
 def send_email(to: str, subject: str, body: str) -> str:
-    """Send an email. Returns the channel used: 'smtp' or 'outbox'."""
+    """Send an email. Returns the channel used: 'smtp', 'smtp_failed', or 'outbox'.
+
+    Provider failures never propagate — a notification must not crash the
+    request that triggered it. On SMTP error the message still lands in the
+    outbox with channel 'smtp_failed' so it is visible and retryable.
+    """
     s = get_settings()
+    via = "outbox"
     if s.smtp_host and s.smtp_user and s.smtp_password:
-        msg = EmailMessage()
-        msg["From"] = s.smtp_from or s.smtp_user
-        msg["To"] = to
-        msg["Subject"] = subject
-        msg.set_content(body)
-        with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=30) as server:
-            server.starttls()
-            server.login(s.smtp_user, s.smtp_password)
-            server.send_message(msg)
-        via = "smtp"
-    else:
-        via = "outbox"
+        try:
+            msg = EmailMessage()
+            msg["From"] = s.smtp_from or s.smtp_user
+            msg["To"] = to
+            msg["Subject"] = subject
+            msg.set_content(body)
+            with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=30) as server:
+                server.starttls()
+                server.login(s.smtp_user, s.smtp_password)
+                server.send_message(msg)
+            via = "smtp"
+        except Exception:
+            via = "smtp_failed"
     _record("email", to, body, subject, via)
     return via
 
 
 def send_sms(to: str, body: str) -> str:
-    """Send an SMS. Returns the channel used: 'twilio' or 'outbox'."""
+    """Send an SMS. Returns the channel used: 'twilio', 'twilio_failed', or 'outbox'.
+
+    Provider failures never propagate — the message still lands in the outbox.
+    """
     s = get_settings()
+    via = "outbox"
     if s.twilio_sid and s.twilio_token and s.twilio_from:
-        resp = httpx.post(
-            f"https://api.twilio.com/2010-04-01/Accounts/{s.twilio_sid}/Messages.json",
-            auth=(s.twilio_sid, s.twilio_token),
-            data={"From": s.twilio_from, "To": to, "Body": body},
-            timeout=30.0,
-        )
-        resp.raise_for_status()
-        via = "twilio"
-    else:
-        via = "outbox"
+        try:
+            resp = httpx.post(
+                f"https://api.twilio.com/2010-04-01/Accounts/{s.twilio_sid}/Messages.json",
+                auth=(s.twilio_sid, s.twilio_token),
+                data={"From": s.twilio_from, "To": to, "Body": body},
+                timeout=30.0,
+            )
+            resp.raise_for_status()
+            via = "twilio"
+        except Exception:
+            via = "twilio_failed"
     _record("sms", to, body, None, via)
     return via

@@ -258,6 +258,43 @@
     .chat-input-row { display: flex; gap: 8px; }
     .chat-input-row input { flex: 1; margin-bottom: 0; }
     .chat-input-row button { width: auto; padding: 10px 20px; }
+
+    /* ---- meetings panels ---- */
+    .meetings-box { margin-top: 16px; display: none; }
+    .meetings-box.show { display: block; }
+    .meetings-box h2 { font-size: 14px; margin: 0 0 8px; color: #1f2937; display: flex; justify-content: space-between; align-items: center; }
+    .meeting-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #f9fafb;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .meeting-status {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+    .meeting-status.pending { background: #fef3c7; color: #92400e; }
+    .meeting-status.accepted { background: #d1fae5; color: #065f46; }
+    .meeting-status.modified { background: #dbeafe; color: #1e40af; }
+    .meeting-status.rejected { background: #fee2e2; color: #991b1b; }
+    .meeting-controls { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .meeting-controls input { margin-bottom: 4px; padding: 6px 8px; font-size: 12px; }
+    .meeting-controls .full { grid-column: 1 / -1; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; }
+    .btn-accept { background: #059669; }
+    .btn-accept:hover { background: #047857; }
+    .btn-reject { background: #dc2626; }
+    .btn-reject:hover { background: #b91c1c; }
+    .mini-form { margin-top: 8px; padding: 10px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; }
+    .mini-form input { margin-bottom: 8px; padding: 7px 10px; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -311,6 +348,35 @@
       <ul id="sum-fines-items"></ul>
     </div>
 
+    <div class="meetings-box" id="resident-meetings">
+      <hr class="divider" />
+      <h2>
+        My committee meetings
+        <button type="button" class="quick-user-btn" id="btn-refresh-my-meetings">Refresh</button>
+      </h2>
+      <div id="resident-meetings-list"></div>
+      <form class="mini-form" id="meeting-create-form">
+        <label style="font-size:12px;">Request a committee meeting</label>
+        <div style="font-size:11px;color:#6b7280;margin-bottom:6px;">Office hours: Mon–Fri 8–9 PM · Sat–Sun 11 AM–12 PM &amp; 8–9 PM</div>
+        <input id="mtg-topic" type="text" placeholder="Topic (e.g., Water seepage in hallway)" required maxlength="200" />
+        <input id="mtg-reason" type="text" placeholder="Why it is required" required maxlength="1000" />
+        <div class="meeting-controls">
+          <input id="mtg-date" type="text" placeholder="Preferred date (optional, e.g. 2026-12-10)" />
+          <input id="mtg-time" type="text" placeholder="Preferred time (optional, e.g. 8:00 PM)" />
+        </div>
+        <button type="submit" class="btn-sm">Send meeting request</button>
+      </form>
+    </div>
+
+    <div class="meetings-box" id="admin-meetings">
+      <hr class="divider" />
+      <h2>
+        Committee meeting requests
+        <button type="button" class="quick-user-btn" id="btn-refresh-admin-meetings">Refresh</button>
+      </h2>
+      <div id="admin-meetings-list"></div>
+    </div>
+
     <div class="hint">
       <strong>Demo password:</strong> <code>replace-on-first-login</code><br/>
       Works only when <code>ALLOW_DEV_PASSWORD_PLACEHOLDERS=true</code> in
@@ -337,11 +403,13 @@
     </div>
 
     <div class="chips" id="chips">
+      <button class="chip" data-q="hello">hello</button>
       <button class="chip" data-q="What are the visitor timings?">visitor timings</button>
-      <button class="chip" data-q="What is the pet policy?">pet policy</button>
+      <button class="chip" data-q="What are the latest meeting updates?">latest meeting updates</button>
       <button class="chip" data-q="What are my outstanding dues?">my dues</button>
       <button class="chip" data-q="Do I have any pending fines?">my fines</button>
       <button class="chip" data-q="What is my late fee and what rule defines it?">late fee + rule</button>
+      <button class="chip" data-q="I want to request a meeting with the committee">request meeting</button>
       <button class="chip" data-q="Show my neighbor's dues">neighbor's dues (refusal)</button>
     </div>
 
@@ -355,9 +423,18 @@
 
   <script>
     const API = "http://localhost:8000";
+    const sessionId = "demo-" + Math.random().toString(36).slice(2, 10);
     let token = null;
     let currentEmail = null;
     let currentRoles = [];
+
+    function escHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
 
     const $ = id => document.getElementById(id);
     const errorBox = $("error");
@@ -518,7 +595,7 @@
         const resp = await fetch(`${API}/chat/query`, {
           method: "POST",
           headers,
-          body: JSON.stringify({ query }),
+          body: JSON.stringify({ query, session_id: sessionId }),
         });
         const data = await resp.json();
         typing.remove();
@@ -527,6 +604,9 @@
           return;
         }
         appendAnswer(data);
+        if (token && currentRoles.includes("resident") && data.route_type === "private") {
+          loadResidentMeetings();
+        }
       } catch (err) {
         typing.remove();
         appendErrorNote(err.message);
@@ -578,6 +658,8 @@
         tokenPreview.textContent = `token: ${token.slice(0, 40)}...`;
         updateIdentity();
         loadSummary();
+        loadResidentMeetings();
+        loadAdminMeetings();
       } catch (err) {
         showError(`Login failed: ${err.message}`);
         token = null;
@@ -618,6 +700,8 @@
       currentRoles = [];
       profileBox.classList.remove("show");
       $("summary").classList.remove("show");
+      $("resident-meetings").classList.remove("show");
+      $("admin-meetings").classList.remove("show");
       successBox.classList.remove("show");
       errorBox.classList.remove("show");
       tokenPreview.textContent = "";
@@ -626,6 +710,148 @@
       updateIdentity();
       showSuccess("Signed out (token discarded client-side)");
     });
+
+    // ------------------------------------------------------------------
+    // Committee meeting requests (resident + admin panels)
+    // ------------------------------------------------------------------
+    function renderMeetingStatusDetails(m) {
+      if (m.status === "accepted" || m.status === "modified") {
+        let html = `<div><strong>Confirmed:</strong> ${escHtml(m.scheduled_date)} at ${escHtml(m.scheduled_time)} (${escHtml(m.duration_minutes)} mins)</div>`;
+        if (m.meet_link) {
+          html += `<div><strong>Google Meet:</strong> <a href="${escHtml(m.meet_link)}" target="_blank" rel="noopener">${escHtml(m.meet_link)}</a></div>`;
+        } else if (m.calendar_status === "not_configured") {
+          html += `<div style="color:#6b7280;">Google Calendar OAuth not yet connected (saved locally).</div>`;
+        }
+        return html;
+      }
+      if (m.status === "rejected") {
+        return `<div><strong>Rejection reason:</strong> ${escHtml(m.rejection_reason || "No reason provided")}</div>`;
+      }
+      const pref = (m.preferred_date || m.preferred_time)
+        ? `${escHtml(m.preferred_date || "flexible")} ${escHtml(m.preferred_time || "")}`.trim()
+        : "Not specified";
+      return `<div><strong>Preferred:</strong> ${pref}</div>`;
+    }
+
+    async function loadResidentMeetings() {
+      const box = $("resident-meetings");
+      const listEl = $("resident-meetings-list");
+      box.classList.remove("show");
+      if (!token || !currentRoles.includes("resident")) return;
+      try {
+        const resp = await fetch(`${API}/me/meetings`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!resp.ok) return;
+        const items = await resp.json();
+        listEl.innerHTML = items.length
+          ? items.map(m => `
+              <div class="meeting-item">
+                <div><strong>#${m.id} ${escHtml(m.topic)}</strong><span class="meeting-status ${escHtml(m.status)}">${escHtml(m.status)}</span></div>
+                <div>Reason: ${escHtml(m.reason)}</div>
+                ${renderMeetingStatusDetails(m)}
+              </div>`).join("")
+          : `<div style="font-size:12px;color:#6b7280;margin-bottom:6px;">No committee meeting requests yet.</div>`;
+        box.classList.add("show");
+      } catch {
+        /* best-effort */
+      }
+    }
+
+    $("btn-refresh-my-meetings").addEventListener("click", loadResidentMeetings);
+
+    $("meeting-create-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!token) return;
+      clearMessages();
+      try {
+        const resp = await fetch(`${API}/me/meetings`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            topic: $("mtg-topic").value.trim(),
+            reason: $("mtg-reason").value.trim(),
+            preferred_date: $("mtg-date").value.trim() || null,
+            preferred_time: $("mtg-time").value.trim() || null,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(detailText(data) || `HTTP ${resp.status}`);
+        $("meeting-create-form").reset();
+        showSuccess(`Meeting request #${data.id} sent to the committee.`);
+        loadResidentMeetings();
+      } catch (err) {
+        showError(`Meeting request failed: ${err.message}`);
+      }
+    });
+
+    async function loadAdminMeetings() {
+      const box = $("admin-meetings");
+      const listEl = $("admin-meetings-list");
+      box.classList.remove("show");
+      if (!token || !currentRoles.includes("admin")) return;
+      try {
+        const resp = await fetch(`${API}/admin/meetings`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!resp.ok) return;
+        const items = await resp.json();
+        listEl.innerHTML = items.length
+          ? items.map(m => `
+              <div class="meeting-item">
+                <div><strong>#${m.id} Flat ${escHtml(m.flat_no)}</strong> (${escHtml(m.resident_name)})<span class="meeting-status ${escHtml(m.status)}">${escHtml(m.status)}</span></div>
+                <div><strong>Topic:</strong> ${escHtml(m.topic)}</div>
+                <div><strong>Reason:</strong> ${escHtml(m.reason)}</div>
+                ${renderMeetingStatusDetails(m)}
+                <div class="meeting-controls">
+                  <input id="adm-date-${m.id}" type="text" placeholder="Date (YYYY-MM-DD)" value="${escHtml(m.scheduled_date || m.preferred_date || "")}" />
+                  <input id="adm-time-${m.id}" type="text" placeholder="Time (e.g. 8:00 PM)" value="${escHtml(m.scheduled_time || m.preferred_time || "")}" />
+                  <input id="adm-dur-${m.id}" type="number" min="5" max="480" placeholder="Duration (mins)" value="${escHtml(m.duration_minutes || 30)}" />
+                  <button type="button" class="btn-sm btn-accept" onclick="reviewMeeting(${m.id}, 'accept')">Accept / Set Slot</button>
+                  <input class="full" id="adm-rej-${m.id}" type="text" placeholder="Rejection reason (optional)" value="${escHtml(m.rejection_reason || "")}" />
+                  <button type="button" class="btn-sm btn-reject full" onclick="reviewMeeting(${m.id}, 'reject')">Reject Request</button>
+                </div>
+              </div>`).join("")
+          : `<div style="font-size:12px;color:#6b7280;">No committee meeting requests yet.</div>`;
+        box.classList.add("show");
+      } catch {
+        /* best-effort */
+      }
+    }
+
+    window.reviewMeeting = async function(id, action) {
+      if (!token) return;
+      clearMessages();
+      try {
+        const url = `${API}/admin/meetings/${id}/${action}`;
+        const body = action === "accept"
+          ? {
+              scheduled_date: $(`adm-date-${id}`).value.trim() || null,
+              scheduled_time: $(`adm-time-${id}`).value.trim() || null,
+              duration_minutes: parseInt($(`adm-dur-${id}`).value || "30", 10),
+            }
+          : { reason: $(`adm-rej-${id}`).value.trim() || null };
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(body),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(detailText(data) || `HTTP ${resp.status}`);
+        showSuccess(`Meeting #${id} ${data.status} — member notified.`);
+        loadAdminMeetings();
+      } catch (err) {
+        showError(`Update failed: ${err.message}`);
+      }
+    };
+
+    $("btn-refresh-admin-meetings").addEventListener("click", loadAdminMeetings);
   </script>
 </body>
 </html>

@@ -294,6 +294,51 @@ beat type-coerced reads for status columns.
 
 ---
 
+## 2026-07-28 — Multilingual embeddings (BGE-M3) + what it took to stabilize
+
+### Context
+
+Requirement: Marathi documents must be retrievable, and Hindi/Marathi
+questions must retrieve English chunks. English-only MiniLM cannot do this.
+
+### What happened
+
+1. First attempt with `paraphrase-multilingual-MiniLM-L12-v2` (ONNX): good
+   cross-lingual scores but **worse English discrimination** (answerable
+   0.700 vs junk 0.619 — no clean threshold).
+2. Switched to **BGE-M3 int8** (Xenova ONNX export, 568MB, torch-free):
+   clean separation restored (answerable ≤0.537, junk ≥0.471; threshold
+   0.55 + keyword gate). Cross-lingual sanity: EN↔HI 0.88, EN↔MR 0.79-0.89.
+3. A series of non-embedding bugs surfaced during eval and were fixed:
+   - `set` iteration order (PYTHONHASHSEED) made the lexical backstop flaky
+     across processes → sort terms before use.
+   - chroma `$contains` is case-sensitive → try case variants.
+   - Multi-threaded ONNX Runtime has non-deterministic FP reduction →
+     single-thread at runtime, threads only for bulk ingestion.
+   - Citations leaked onto fallback answers (both deterministic and
+     LLM-phrased "could not find") → orchestrator strips them when the
+     answer contains "could not find".
+   - Composer composition: boilerplate minutes sentences beat answer
+     sentences → two-stage extraction (chunk coverage → max-IDF sentence
+     scoring with coverage bonus + next-sentence continuation for figures).
+   - `idf=ln((n+1)/(df+1))` bottoms at 0 when a term is in every chunk →
+     use `ln(1 + n/(df+1))`.
+
+### Verification
+
+97/97 eval ×3 consecutive runs (deterministic path), 77/77 pytest,
+Hindi/Marathi end-to-end answers verified with citations (NIM models answer
+in the user's language from BGE-M3-retrieved English chunks).
+
+### Lessons
+
+- Changing the embedding model changes retrieval ranking, composition
+  inputs, and threshold — measure all three before/after.
+- Non-determinism in evals is a code smell: hunt it (sets, FP threading,
+  case-sensitivity) rather than re-running until green.
+
+---
+
 ## 2026-07-22 — Flaky single-case eval failure after corpus re-ingestion (watch item)
 
 ### Symptom
@@ -362,3 +407,78 @@ When the source of truth changes, migrate metadata you need to keep
 (documents, jobs, audit logs, admin users) but do not migrate resident data
 that now belongs in the new source of truth. Keep the old files on disk until
 migration is verified, then archive them.
+
+---
+
+## 2026-12-03 — `uvicorn` ModuleNotFoundError and `demo-login.html` 404 on port 8000
+
+### Symptom
+
+1. Running `python -m uvicorn app.main:app --reload --port 8000` from the repo root failed with `ModuleNotFoundError: No module named 'app'`.
+2. Visiting `http://localhost:8000/demo-login.html` returned `404 {"detail":"Not Found"}`.
+
+### Root cause
+
+- `app` lives inside `backend/app/`, and `settings.py` expects `backend/` as the working directory (`env_file=("../.env", ".env")`).
+- FastAPI (`backend/app/main.py`) is an API-only server and does not mount or serve `demo-login.html` at the repo root.
+- Paths containing spaces (`ML Working Folder`) also broke unquoted `start` commands on Windows.
+
+### Fix
+
+- Added `soc_agent.py`, `run.bat`, and `run.ps1` at the repo root (`run soc_agent api | ollama | no-llm | nim`) which launch `uvicorn` with `cwd=backend/`, poll `/health`, and auto-open `demo-login.html` in the default browser.
+- Simplified `USER.md` to a plain-English 3-step guide (`python fill_charges.py` → `run soc_agent ...` → `demo-login.html`).
+
+### Lesson
+
+Non-technical testers should not have to juggle working directories or file paths with spaces—one root launcher that handles `cwd`, env mode, health-wait, and browser launch eliminates setup friction.
+
+---
+
+## 2026-12-03 — Greetings blocked by domain guard and "June 2026 AGM" missed at distance cutoff
+
+### Symptom
+
+1. Sending `"hello"` or `"I am good how about you?"` returned `"I could not find that in the society documents I have access to..."` even with an LLM configured.
+2. `"What did the June 2026 AGM decide?"` landed right on `best_dist = 0.550` (`> MAX_DISTANCE = 0.55`) and returned the empty-retrieval fallback, while `"What are the latest meeting updates?"` lacked `issue_date` ordering.
+
+### Root cause
+
+- `compose_public()` ran the `_extract_relevant_sentences()` keyword-overlap guard *before* calling the LLM, blocking conversational greetings before any LLM saw them, and there was no greeting handler or explicit off-topic block.
+- `search.py` ranked purely by vector cosine distance without checking `issue_date` or matching named `Month Year` meetings from `documents.json`.
+
+### Fix
+
+- Added `backend/app/guardrails/__init__.py` (`classify_greeting()` for pure polite openers/acknowledgments; `is_off_topic()` to deterministically block weather, traffic, playing mantras/music, sports, and coding before retrieval/LLM).
+- Added `is_latest_or_named_doc_query()` and `get_latest_documents_chunks()` in `backend/app/retrieval/search.py` to load chunks sorted by `issue_date` descending, plus `allow_broad_summary=True` and `Issue Date` headers in `composer.py`.
+- Verified with 11 new tests in `backend/tests/test_guardrails_and_meetings.py` + `public` (31/31), `unauthorized` (22/22), and `hybrid` (10/10) eval runs.
+
+### Lesson
+
+Domain guards and distance cutoffs protect grounding on topical queries, but pure greetings need an explicit non-RAG path (checking that no off-topic text is mixed in) and "latest document" queries need metadata-based date sorting rather than cosine similarity alone.
+
+---
+
+## 2026-12-03 — OpenRouter default lacked NIM fallback and Docker ignored only root `.env`
+
+### Symptom
+
+- When `LLM_PROVIDER=openrouter`, `llm.py` tried only a single OpenRouter model with no fallback to NVIDIA NIM or OpenRouter `:free` models.
+- Adding a local `backend/.env` for Ollama testing risked leaking into Docker builds because `.dockerignore` only excluded `.env` and `.env.*` at the repo root (`COPY backend/ backend/`).
+
+### Fix
+
+- Updated `backend/app/chat/llm.py` so `openrouter` (default in `.env`) chains OpenRouter primary + `:free` models → NVIDIA NIM primary → NVIDIA NIM fallback → deterministic composer (symmetric when `LLM_PROVIDER=nim`).
+- Added `**/.env` and `**/.env.*` to `.dockerignore` and `.gitignore`.
+- Verified via `backend/tests/test_launcher_and_llm_chain.py` (6/6 passing).
+
+---
+
+## 2026-12-03 — `fill_charges.py` updates `Payments` and shifts legacy flat 101/104 test baselines
+
+### Symptom
+
+After running `fill_charges.py` (marking `Aug-26`–`Dec-26` `Paid` for all flats except `603`/`702` and settling flat `104`'s `Mar-26`), 5 legacy assertions in `test_chat.py` and `test_notify.py` failed because they hardcoded pre-`fill_charges.py` unpaid balances (`17500` for flat `101`, `19500`/`2000` partial/`500` unpaid fine for flat `104`).
+
+### Assessment
+
+Not a code bug—the workbook data changed as intended by `fill_charges.py`. Keep in mind when running `pytest` or `scripts/run_eval.py --category private` against a post-`fill_charges.py` workbook that those legacy balance expectations (`test_chat.py`, `test_notify.py`, `prv-08`, `prv-29`–`prv-31`) mirror the pre-filled template state unless updated.

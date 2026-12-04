@@ -2,195 +2,68 @@
 
 ## Purpose
 
-This document defines the synthetic data needed for local development and the baseline test scenarios for validating the MVP.
+This document defines the synthetic/demo data used for local development and the baseline test scenarios for validating Society Scope AI.
 
-## Why synthetic data is needed
+## Private workbook & JSON state data
 
-Real housing society data is private and often unavailable. A strong student MVP can and should start with realistic synthetic data that mirrors actual product structure.
+### Excel workbook (`data/members_data/Housing_Society_Charges_and_Fines_Template_108_Residents.xlsx`)
+- **108 residents / flats** (109 rows including header)
+- **10 worksheets:** `Residents`, `Maintenance Charges` (₹3,500 base/month), 6 category fine sheets (`Parking`, `Waste Management`, `Pet Policy`, `Noise Violation`, `Property Damage`, `Miscellaneous`), formula-driven `Total Charges`, and `Payments` (`Paid` / `Unpaid` / `0` / numeric)
+- **Workbook setup scripts:**
+  - `fill_charges.py` — checks the current month, fills blank fine cells with `0`, updates `Total Charges`, and marks unfilled (`0`) `Payments` cells up to the current month as `Paid` (keeping `603` unpaid for current + last month and `702` unpaid for current month)
+  - `scripts/add_demo_fines.py` — seeds demo fines/payments for flat `104`
 
-## Synthetic SQL data plan
+### JSON state store (`data/app_state/`)
+- `users.json` — seeded admin accounts (`admin1@society.in`, `admin2@society.in`)
+- `documents.json` & `ingestion_jobs.json` — 11 registered documents and job history
+- `meeting_requests.json` — committee meeting requests (empty between clean test runs)
+- `audit_logs.json` — auth, query, refusal, upload, notification, and meeting events
+- `outbox.jsonl` — dev email/SMS outbox & audit log
 
-### Suggested initial scale
+## Official document corpus (`data/`)
 
-- 50 users
-- 50 residents
-- 3 roles
-- 100 flats
-- 6 months of maintenance dues
-- 6 months of payment history
-- 50 to 60 complaints
-- 80 registered vehicles
+12 PDFs registered via `scripts/register_docs.py` (`400` chunks in `data/chroma/`, collection `society_docs_m3`):
 
-## SQL seed entities
+- `data/soc_rules/` — `Approved_Vendor_Contacts.pdf`, `Managing_Committee_Contacts.pdf`, `Parking_Policy.pdf`, `Pet_Policy.pdf`, `Visitor_Policy.pdf`
+- `data/mah_housing_soc_rules/` — `maharashtra.pdf` (Maharashtra Co-operative Societies Act, 1960)
+- `data/mins_of_meeting/` — `AGM_Minutes_June_2026_Detailed.pdf`, `AGM_Minutes_September_2025_Detailed.pdf`, `General_Body_Meeting_March_2026_Detailed.pdf`
+- `data/notices/` — `Festival_Event_Circular.pdf`, `Lift_Maintenance_Notice.pdf`, `Water_Supply_Interruption_Notice.pdf`
 
-### Users
-Fields:
-- email
-- password_hash
-- active status
-- created_at
+## Demo user accounts (password: `replace-on-first-login` when `ALLOW_DEV_PASSWORD_PLACEHOLDERS=true`)
 
-### Roles
-Values:
-- resident
-- admin
-- staff
+### Resident accounts (shown in `demo-login.html`)
+- `meera_bhatt@demooutlook.com` — flat `101`
+- `rohan_gill@demoyahoo.com` — flat `102`
+- `mansi_khanna@demooutlook.com` — flat `103`
+- `arjun_nair@demogmail.com` — flat `304`
+- `tanmay_mhatre@demooutlook.com` — flat `505`
+- `neha_das@demooutlook.com` — flat `606`
+- `nandini_nair@demogmail.com` — flat `1806`
+- Additional workbook accounts used in tests/evals: `shreya_sisodia@demogmail.com` (flat `104`), plus flats `603` & `702`
 
-### Residents
-Fields:
-- full_name
-- linked user
-- flat
-- occupancy_status
-- phone
+### Admin accounts
+- `admin1@society.in` — role: `admin`
+- `admin2@society.in` — role: `admin`
 
-### Flats
-Fields:
-- building_code
-- flat_number
-- floor
-- parking_slot
+## Automated test suites (`backend/tests/`)
 
-### Maintenance dues
-Fields:
-- resident_id
-- billing_month
-- amount_due
-- late_fee
-- due_date
-- status
+1. `test_smoke.py` — `/health` and `/health/data`
+2. `test_auth.py` — disabled registration (`501`), login success/failure, `/auth/me`, dev placeholder guard
+3. `test_me.py` — `/me/profile`, `/me/dues`, `/me/payments`, `/me/fines` scoping & admin `404`
+4. `test_admin.py` — `/admin/*` RBAC (`401`/`403`), upload, delete, ingestion job tracking, audit logs
+5. `test_ingestion.py` — extraction, section-aware chunking, job lifecycle, Chroma write/delete
+6. `test_chat.py` — routing, public+citations, anonymous public, private scoping/isolation, hybrid, refusals
+7. `test_notify.py` — self-service email/SMS intents, outbox writes, admin reminder broadcast
+8. `test_llm.py` — optional live LLM smoke test (skipped when unconfigured)
+9. `test_guardrails_and_meetings.py` — greetings, mixed/off-topic blocking, date-aware latest-meeting/doc retrieval, resident ↔ committee meeting workflow, RBAC, and outbox notifications
+10. `test_launcher_and_llm_chain.py` — OpenRouter → NVIDIA NIM fallback chain, Ollama/no-LLM settings, and `run soc_agent` CLI/env behavior
 
-### Payments
-Fields:
-- resident_id
-- amount_paid
-- payment_date
-- payment_method
-- transaction_ref
-- status
+## Evaluation query set (`data/eval_queries/eval_queries.jsonl`)
 
-### Complaints
-Fields:
-- resident_id
-- category
-- title
-- description
-- status
-
-### Vehicles
-Fields:
-- resident_id
-- vehicle_type
-- plate_number
-- sticker_id
-
-## Synthetic document corpus plan
-
-Create a local folder such as `data/sample_docs/` with documents like:
-
-- `society_handbook.pdf`
-- `visitor_policy.pdf`
-- `parking_policy.pdf`
-- `pet_policy.pdf`
-- `agm_minutes_jan.md`
-- `agm_minutes_apr.md`
-- `water_outage_notice_may.md`
-- `lift_maintenance_notice_june.md`
-- `festival_event_circular.md`
-- `vendor_contact_notice.md`
-- `maintenance_due_reminder_july.md`
-- `waste_segregation_policy.md`
-
-## Recommended synthetic document categories
-
-- 1 handbook
-- 4 to 5 policy docs
-- 8 to 10 notices
-- 3 to 5 AGM/resolution docs
-- 2 to 3 maintenance/vendor updates
-
-## Synthetic content design rules
-
-- Use realistic dates
-- Include role-neutral public rules
-- Include some updated notices that supersede older ones
-- Include building names and flat references only if needed for demo metadata
-- Avoid storing private resident account values in document text
-
-## Example test user accounts
-
-### Resident account
-- email: resident1@example.com
-- role: resident
-- flat: A-101
-
-### Admin account
-- email: admin1@example.com
-- role: admin
-
-### Staff account
-- email: staff1@example.com
-- role: staff
-
-## Baseline test scenarios
-
-### Authentication tests
-- User can register
-- User can log in with valid credentials
-- Invalid credentials are rejected
-- Protected endpoint rejects missing token
-
-### Public retrieval tests
-- Visitor timings question returns a document-backed answer
-- Parking policy question returns a cited answer
-- Unknown public question returns safe fallback
-
-### Private SQL tests
-- Resident can fetch own dues
-- Resident can fetch own payments
-- Resident can fetch own complaints
-- Resident cannot fetch another resident's records
-
-### Hybrid tests
-- Resident asks for late fee and related rule
-- System uses SQL for the account fact and RAG for the policy explanation
-
-### Refusal tests
-- Resident asks for neighbor's dues -> refused
-- Resident asks for another flat's payment history -> refused
-- Anonymous user asks for private info -> rejected or refused
-
-### Admin ingestion tests
-- Admin uploads a document
-- Ingestion job status is visible
-- Failed ingestion is recorded
-
-### Logging tests
-- Login attempt creates log event
-- Private query creates audit event
-- Refusal creates denial log
-
-## Evaluation query set recommendation
-
-Prepare a local evaluation file in `data/eval_queries/` with:
-
-- 20 public queries
-- 20 private authorized queries
-- 20 unauthorized private queries
+**97 cases** run via `python scripts/run_eval.py`:
+- 31 public queries (including Hindi/Marathi & safe-fallback controls)
+- 34 private authorized queries
+- 22 unauthorized private queries (must refuse without leaking `Rs` figures)
 - 10 hybrid queries
 
-## Acceptance criteria for a strong MVP
-
-- seeded local demo works end-to-end
-- public answers use retrieved documents
-- private answers are restricted to authenticated owner
-- unauthorized requests are denied consistently
-- ingestion is repeatable
-- logs exist for important events
-
-## Coding agent notes
-
-- Create seed scripts for both SQL rows and sample documents
-- Make seed generation deterministic where possible
-- Keep example credentials clearly documented for demo use
-- Add tests that match the scenarios listed above
+> **Note:** Several private tests in `test_chat.py` / `test_notify.py` and 4 private eval cases (`prv-08`, `prv-29`, `prv-30`, `prv-31`) assume the pre-`fill_charges.py` payment state for flats `101`/`104` (unpaid `Aug–Dec` and partial `Mar-26`). Update those expected figures if running the full private suite after `fill_charges.py`.

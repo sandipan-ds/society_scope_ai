@@ -33,4 +33,4 @@ class ChatResponseModel(BaseModel):
 def chat_query(payload: ChatRequest, user: OptionalUser) -> ChatResponse:
     """Answer a question. Auth optional for public questions; required for
     private/hybrid. Refusals are deterministic and audited."""
-    return handle_query(payload.query, user)
+    return handle_query(payload.query, user, session_id=payload.session_id or "default")

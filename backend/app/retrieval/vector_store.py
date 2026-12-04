@@ -2,17 +2,30 @@
 
 One collection holds all public document chunks. Private resident data
 must NEVER be written here — see docs/06_RAG_INGESTION_SPEC.md.
+
+Embeddings: BGE-M3 int8 (ONNX, torch-free, 1024-dim multilingual) so
+Hindi/Marathi queries and Marathi document chunks share one space with
+English text — see `app/retrieval/onnx_ef.py`.
 """
 from __future__ import annotations
 
 from typing import Any
 
 from app.config.settings import get_settings
+from app.retrieval.onnx_ef import bge_m3_ef
 
-COLLECTION_NAME = "society_docs"
+COLLECTION_NAME = "society_docs_m3"
 
 _client = None
 _collection = None
+_ef = None
+
+
+def _get_ef():
+    global _ef
+    if _ef is None:
+        _ef = bge_m3_ef()
+    return _ef
 
 
 def _get_collection():
@@ -26,6 +39,7 @@ def _get_collection():
         _collection = _client.get_or_create_collection(
             name=COLLECTION_NAME,
             metadata={"hnsw:space": "cosine"},
+            embedding_function=_get_ef(),
         )
     return _collection
 
@@ -35,7 +49,7 @@ def add_chunks(
     texts: list[str],
     metadatas: list[dict[str, Any]],
 ) -> None:
-    """Embed (via Chroma's default ONNX MiniLM function) and store chunks."""
+    """Embed and store chunks."""
     collection = _get_collection()
     collection.add(ids=chunk_ids, documents=texts, metadatas=metadatas)
 
@@ -58,9 +72,10 @@ def reset_store() -> None:
     client = chromadb.PersistentClient(path=str(settings.chroma_path))
     try:
         client.delete_collection(COLLECTION_NAME)
-    except ValueError:
+    except Exception:  # NotFoundError on first creation, ValueError on older versions
         pass
     _collection = client.get_or_create_collection(
         name=COLLECTION_NAME,
         metadata={"hnsw:space": "cosine"},
+        embedding_function=_get_ef(),
     )

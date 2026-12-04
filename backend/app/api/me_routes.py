@@ -11,11 +11,15 @@ from app.api.me_schemas import (
     DuesResponse,
     FineItem,
     FinesResponse,
+    MeetingRequestCreate,
+    MeetingRequestOut,
     PaymentsResponse,
     ProfileResponse,
 )
 from app.auth.dependencies import CurrentUser
-from app.statestore import add_audit_log
+from app.notify.calendar import SlotConflictError
+from app.notify.meetings import submit_meeting_request
+from app.statestore import StateMeetingRequest, add_audit_log, list_meeting_requests
 from app.workbook import WorkbookUser
 
 router = APIRouter(prefix="/me", tags=["me"])
@@ -116,3 +120,53 @@ def my_fines(current_user: CurrentUser) -> FinesResponse:
             for f in fines
         ],
     )
+
+
+def _meeting_out(m: StateMeetingRequest) -> MeetingRequestOut:
+    return MeetingRequestOut(
+        id=m.id,
+        flat_no=m.flat_no,
+        resident_name=m.resident_name,
+        topic=m.topic,
+        reason=m.reason,
+        preferred_date=m.preferred_date,
+        preferred_time=m.preferred_time,
+        status=m.status,
+        scheduled_date=m.scheduled_date,
+        scheduled_time=m.scheduled_time,
+        duration_minutes=m.duration_minutes,
+        rejection_reason=m.rejection_reason,
+        calendar_event_id=m.calendar_event_id,
+        meet_link=m.meet_link,
+        calendar_status=m.calendar_status,
+        created_at=m.created_at,
+        reviewed_at=m.reviewed_at,
+    )
+
+
+@router.get("/meetings", response_model=list[MeetingRequestOut])
+def my_meetings(current_user: CurrentUser) -> list[MeetingRequestOut]:
+    flat_no = _flat_no_or_404(current_user)
+    add_audit_log(current_user.id, "query_private", "me/meetings")
+    return [_meeting_out(m) for m in list_meeting_requests(flat_no=flat_no)]
+
+
+@router.post("/meetings", response_model=MeetingRequestOut, status_code=status.HTTP_201_CREATED)
+def create_my_meeting(
+    payload: MeetingRequestCreate,
+    current_user: CurrentUser,
+) -> MeetingRequestOut:
+    _flat_no_or_404(current_user)
+    try:
+        req = submit_meeting_request(
+            current_user,
+            topic=payload.topic,
+            reason=payload.reason,
+            preferred_date=payload.preferred_date,
+            preferred_time=payload.preferred_time,
+        )
+    except SlotConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc))
+    return _meeting_out(req)

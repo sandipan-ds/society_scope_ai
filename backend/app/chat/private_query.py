@@ -28,6 +28,8 @@ class PrivateIntent(str, Enum):
     ANY_FINE = "any_fine"              # any/all fines (+ optional month)
     TOTAL_CHARGES = "total_charges"    # total charges for a month
     NOTIFY = "notify"                  # email/SMS me my account summary
+    MEETING_REQUEST = "meeting_request"  # request a meeting with committee
+    MEETING_STATUS = "meeting_status"    # check my meeting requests
     SUMMARY = "summary"                # full account summary
 
 
@@ -37,6 +39,10 @@ class PrivateQuery:
     fine_type: str | None = None
     month: int | None = None  # 0-11, 2026
     channel: str | None = None  # 'email' | 'sms' for NOTIFY
+    topic: str | None = None
+    reason: str | None = None
+    preferred_date: str | None = None
+    preferred_time: str | None = None
 
 
 _MONTH_NAMES = {
@@ -103,13 +109,114 @@ def _extract_channel(q: str) -> str | None:
     return None
 
 
+_DATE_PATTERNS = [
+    r"\b(\d{4}-\d{2}-\d{2})\b",
+    r"\b(\d{1,2}\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+\d{4})?)\b",
+    r"\b((?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:,?\s+\d{4})?)\b",
+    r"\b(tomorrow|today|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b",
+]
+_TIME_PATTERNS = [
+    r"\b(\d{1,2}(?::\d{2})?\s*(?:am|pm))\b",
+    r"\b([01]?\d:\d{2}|2[0-3]:\d{2})\b",
+]
+
+
+def extract_meeting_details(raw_query: str) -> tuple[str | None, str | None, str | None, str | None]:
+    """Extract (topic, reason, preferred_date, preferred_time) from a meeting message."""
+    text = raw_query.strip()
+
+    pref_date: str | None = None
+    for pat in _DATE_PATTERNS:
+        m = re.search(pat, text, re.IGNORECASE)
+        if m:
+            pref_date = m.group(1).strip()
+            break
+
+    pref_time: str | None = None
+    for pat in _TIME_PATTERNS:
+        m = re.search(pat, text, re.IGNORECASE)
+        if m:
+            pref_time = m.group(1).strip()
+            break
+
+    # Strip lead-in phrasing ("I want to request a meeting with the committee")
+    # and trailing date/time phrases to isolate the topic/reason.
+    cleaned = text
+    cleaned = re.sub(
+        r"^(?:i\s+(?:would\s+like|want|need)\s+to\s+|please\s+|can\s+(?:i|you)\s+)?"
+        r"(?:request|schedule|book|arrange|set\s+up)\s+(?:a\s+)?(?:committee\s+)?meeting"
+        r"(?:\s+with\s+(?:the\s+)?(?:society\s+)?committee)?\s*",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    ).strip()
+    cleaned = re.sub(
+        r"^(?:about|regarding|for|on|because(?:\s+of)?|since|due\s+to|reason\s*[:\-]?)\s+",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    ).strip()
+
+    # Remove extracted date/time tokens + prepositions right before them.
+    if pref_date:
+        cleaned = re.sub(
+            rf"(?:\b(?:on|for|date|preferably(?:\s+on)?)\b\s*[:\-]?\s*)?{re.escape(pref_date)}",
+            "",
+            cleaned,
+            flags=re.IGNORECASE,
+        )
+    if pref_time:
+        cleaned = re.sub(
+            rf"(?:\b(?:at|around|by|time)\b\s*[:\-]?\s*)?{re.escape(pref_time)}",
+            "",
+            cleaned,
+            flags=re.IGNORECASE,
+        )
+    cleaned = re.sub(r"[\s,;:\-]+$", "", re.sub(r"\s{2,}", " ", cleaned)).strip()
+
+    # If nothing meaningful remains after stripping boilerplate/date/time, signal missing reason.
+    if not cleaned or re.fullmatch(r"(?:with\s+(?:the\s+)?committee|committee|meeting|please)", cleaned, re.IGNORECASE):
+        return None, None, pref_date, pref_time
+
+    # If user explicitly gave both topic and reason ("about X because Y"), split them.
+    split_m = re.search(r"\b(?:because(?:\s+of)?|reason\s*[:\-]|since|as\s+it\s+is)\b", cleaned, re.IGNORECASE)
+    if split_m and split_m.start() > 2:
+        topic = cleaned[: split_m.start()].strip(" ,.;:-")
+        reason = cleaned
+    else:
+        topic = cleaned[:120]
+        reason = cleaned
+
+    return topic or None, reason or None, pref_date, pref_time
+
+
 def parse(query: str) -> PrivateQuery:
     q = query.strip().lower()
     fine_type = _extract_fine_type(q)
     month = _extract_month(q)
     has_fine_word = bool(_FINE_WORD_RE.search(q))
 
-    # 0) Notification request: "email me my dues", "sms me my fines"
+    # 0) Meeting status vs meeting request
+    if re.search(r"\bmy\s+(?:\w+\s+){0,2}meeting(?:\s+requests?)?\b", q) and re.search(
+        r"\b(status|check|show|list|view|when|what|any)\b", q
+    ):
+        return PrivateQuery(PrivateIntent.MEETING_STATUS)
+
+    if re.search(
+        r"\b(?:request|schedule|book|arrange|set\s+up)\s+(?:a\s+)?(?:\w+\s+){0,2}meeting\b"
+        r"|\bmeeting\s+with\s+(?:the\s+)?committee\b",
+        q,
+    ):
+        topic, reason, pref_date, pref_time = extract_meeting_details(query)
+        return PrivateQuery(
+            PrivateIntent.MEETING_REQUEST,
+            topic=topic,
+            reason=reason,
+            preferred_date=pref_date,
+            preferred_time=pref_time,
+        )
+
+    # 0b) Notification request: "email me my dues", "sms me my fines"
     channel = _extract_channel(q)
     if channel is not None:
         return PrivateQuery(PrivateIntent.NOTIFY, channel=channel)

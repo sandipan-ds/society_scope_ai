@@ -12,7 +12,11 @@ from __future__ import annotations
 from app.api import me_service
 from app.chat.private_query import PrivateIntent, parse
 from app.notify import send_email, send_sms
+from app.notify.calendar import OfficeHoursError, SlotConflictError
+from app.notify.meetings import submit_meeting_request
+from app.statestore import list_meeting_requests
 from app.workbook import (
+    WorkbookUser,
     get_fine_amount,
     get_fines,
     get_month_charge,
@@ -62,7 +66,71 @@ def answer_private(query: str, flat_no: str) -> str:
         return _answer_total_charges(flat_no, parsed.month)
     if parsed.intent is PrivateIntent.NOTIFY:
         return _answer_notify(flat_no, parsed.channel)
+    if parsed.intent is PrivateIntent.MEETING_STATUS:
+        return answer_meeting_status(flat_no)
     return private_summary(flat_no)
+
+
+def answer_meeting_status(flat_no: str) -> str:
+    """Summarize the resident's own committee meeting requests."""
+    requests = list_meeting_requests(flat_no=flat_no)
+    if not requests:
+        return f"Flat {flat_no}: you have no committee meeting requests on record."
+    lines = []
+    for req in requests[:5]:
+        if req.status in ("accepted", "modified"):
+            tag = "accepted (updated schedule)" if req.status == "modified" else "accepted"
+            slot = f"{req.scheduled_date} at {req.scheduled_time} ({req.duration_minutes} mins)"
+            meet = f" — Meet: {req.meet_link}" if req.meet_link else ""
+            lines.append(f"#{req.id} \"{req.topic}\" — {tag}: {slot}{meet}")
+        elif req.status == "rejected":
+            why = f" — reason: {req.rejection_reason}" if req.rejection_reason else ""
+            lines.append(f"#{req.id} \"{req.topic}\" — rejected{why}")
+        else:
+            pref = (
+                f" (preferred: {req.preferred_date or 'flexible'} {req.preferred_time or ''})".strip()
+                if (req.preferred_date or req.preferred_time)
+                else ""
+            )
+            lines.append(f"#{req.id} \"{req.topic}\" — pending committee review{pref}")
+    return f"Flat {flat_no}: your committee meeting requests — " + "; ".join(lines) + "."
+
+
+def create_chat_meeting_request(
+    user: WorkbookUser,
+    *,
+    topic: str,
+    reason: str,
+    preferred_date: str | None = None,
+    preferred_time: str | None = None,
+) -> str:
+    """Submit a meeting request from chat and format confirmation for the member."""
+    try:
+        req = submit_meeting_request(
+            user,
+            topic=topic,
+            reason=reason,
+            preferred_date=preferred_date,
+            preferred_time=preferred_time,
+        )
+    except (OfficeHoursError, SlotConflictError, ValueError) as exc:
+        return (
+            f"Flat {user.flat_no}: could not submit that preferred slot — {exc} "
+            "Please try again with a valid office-hours slot (or omit date/time so the committee can assign one)."
+        )
+
+    if req.preferred_date or req.preferred_time:
+        slot = f"{req.preferred_date or 'flexible date'} {req.preferred_time or ''}".strip()
+        return (
+            f"Flat {req.flat_no}: meeting request #{req.id} submitted to the committee "
+            f"regarding \"{req.topic}\" (preferred slot: {slot}). The committee has been notified "
+            "and will confirm, adjust the date/time, or respond with a reason if declined."
+        )
+    return (
+        f"Flat {req.flat_no}: meeting request #{req.id} submitted to the committee "
+        f"regarding \"{req.topic}\". The committee has been notified and will assign a date, "
+        "time, and duration if approved—or notify you if declined."
+    )
 
 
 # ---------------------------------------------------------------------------

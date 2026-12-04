@@ -10,7 +10,7 @@ The project is intentionally documented in a structured way so that developers, 
 - what is in scope for the MVP
 - how public and private data are separated
 - where access control is enforced
-- how RAG, SQL, and orchestration fit together
+- how RAG, the Excel workbook, and orchestration fit together
 - what order implementation should follow
 
 This index is the recommended entry point after `AGENTS.md`.
@@ -139,7 +139,7 @@ Read:
 - `05_API_RBAC_SPEC.md`
 - `03_ARCHITECTURE.md`
 
-Confirm that private data remains in SQL and scoped correctly.
+Confirm that private data remains in the Excel workbook / JSON state store and scoped correctly.
 
 ### When changing retrieval, ingestion, or citations
 
