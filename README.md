@@ -42,23 +42,12 @@ Residents can request a meeting with the Managing Committee either **directly in
    - **Weekends (Sat–Sun):** `11:00 AM – 12:00 PM` and `8:00 PM – 9:00 PM`
 2. **Double-Booking & Conflict Checks:** Before accepting a preferred slot or confirming a meeting, the backend checks both:
    - Existing accepted/modified committee meetings in `data/app_state/meeting_requests.json`
-   - Live busy intervals on the society Google Calendar (`mycoopsoc@gmail.com`) via the Google Calendar `freeBusy` API
-3. **Committee Review & Confirmation:** Committee admins (`admin1@society.in`, `admin2@society.in`) see pending requests in the left panel of [demo-login.html](demo-login.html) and can:
+   - Live busy intervals on the society Google Calendar via the Google Calendar `freeBusy` API
+3. **Committee Review & Confirmation:** Committee admins see pending requests in the left panel of [demo-login.html](demo-login.html) and can:
    - **Accept** as requested
    - **Modify & Accept** (change date, start time, or duration — re-validated against office hours & `freeBusy`)
    - **Reject** with a reason
 4. **Automatic Google Calendar + Google Meet Entry:** On confirmation, the backend creates an event on the society Google Calendar with an auto-generated **Google Meet link** (`hangoutsMeet`) and sends confirmation emails to the resident and committee.
-
-### One-Time Google Calendar OAuth 2.0 Setup
-If setting up on a fresh machine for `mycoopsoc@gmail.com`:
-1. Enable **Google Calendar API** in Google Cloud Console, add `mycoopsoc@gmail.com` under **Audience → Test users**, add `https://www.googleapis.com/auth/calendar` under **Data access**, and save the Desktop App OAuth JSON to `data/app_state/google_client_secret.json`.
-2. Run:
-   ```powershell
-   python scripts/setup_google_calendar.py
-   ```
-3. Sign in as `mycoopsoc@gmail.com` in the browser prompt to save `data/app_state/google_calendar_token.json`.
-
-*(If OAuth files are absent, office-hours validation and local overlap checks still run and calendar creation degrades gracefully.)*
 
 ---
 
