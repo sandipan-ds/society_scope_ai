@@ -12,6 +12,7 @@ from __future__ import annotations
 from app.api import me_service
 from app.chat.private_query import PrivateIntent, parse
 from app.notify import send_email, send_sms
+from app.notify.calendar import OfficeHoursError, SlotConflictError
 from app.notify.meetings import submit_meeting_request
 from app.statestore import list_meeting_requests
 from app.workbook import (
@@ -80,7 +81,8 @@ def answer_meeting_status(flat_no: str) -> str:
         if req.status in ("accepted", "modified"):
             tag = "accepted (updated schedule)" if req.status == "modified" else "accepted"
             slot = f"{req.scheduled_date} at {req.scheduled_time} ({req.duration_minutes} mins)"
-            lines.append(f"#{req.id} \"{req.topic}\" — {tag}: {slot}")
+            meet = f" — Meet: {req.meet_link}" if req.meet_link else ""
+            lines.append(f"#{req.id} \"{req.topic}\" — {tag}: {slot}{meet}")
         elif req.status == "rejected":
             why = f" — reason: {req.rejection_reason}" if req.rejection_reason else ""
             lines.append(f"#{req.id} \"{req.topic}\" — rejected{why}")
@@ -103,13 +105,20 @@ def create_chat_meeting_request(
     preferred_time: str | None = None,
 ) -> str:
     """Submit a meeting request from chat and format confirmation for the member."""
-    req = submit_meeting_request(
-        user,
-        topic=topic,
-        reason=reason,
-        preferred_date=preferred_date,
-        preferred_time=preferred_time,
-    )
+    try:
+        req = submit_meeting_request(
+            user,
+            topic=topic,
+            reason=reason,
+            preferred_date=preferred_date,
+            preferred_time=preferred_time,
+        )
+    except (OfficeHoursError, SlotConflictError, ValueError) as exc:
+        return (
+            f"Flat {user.flat_no}: could not submit that preferred slot — {exc} "
+            "Please try again with a valid office-hours slot (or omit date/time so the committee can assign one)."
+        )
+
     if req.preferred_date or req.preferred_time:
         slot = f"{req.preferred_date or 'flexible date'} {req.preferred_time or ''}".strip()
         return (

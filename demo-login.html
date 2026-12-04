@@ -357,11 +357,12 @@
       <div id="resident-meetings-list"></div>
       <form class="mini-form" id="meeting-create-form">
         <label style="font-size:12px;">Request a committee meeting</label>
+        <div style="font-size:11px;color:#6b7280;margin-bottom:6px;">Office hours: Mon–Fri 8–9 PM · Sat–Sun 11 AM–12 PM &amp; 8–9 PM</div>
         <input id="mtg-topic" type="text" placeholder="Topic (e.g., Water seepage in hallway)" required maxlength="200" />
         <input id="mtg-reason" type="text" placeholder="Why it is required" required maxlength="1000" />
         <div class="meeting-controls">
           <input id="mtg-date" type="text" placeholder="Preferred date (optional, e.g. 2026-12-10)" />
-          <input id="mtg-time" type="text" placeholder="Preferred time (optional, e.g. 6:00 PM)" />
+          <input id="mtg-time" type="text" placeholder="Preferred time (optional, e.g. 8:00 PM)" />
         </div>
         <button type="submit" class="btn-sm">Send meeting request</button>
       </form>
@@ -715,7 +716,13 @@
     // ------------------------------------------------------------------
     function renderMeetingStatusDetails(m) {
       if (m.status === "accepted" || m.status === "modified") {
-        return `<div><strong>Confirmed:</strong> ${escHtml(m.scheduled_date)} at ${escHtml(m.scheduled_time)} (${escHtml(m.duration_minutes)} mins)</div>`;
+        let html = `<div><strong>Confirmed:</strong> ${escHtml(m.scheduled_date)} at ${escHtml(m.scheduled_time)} (${escHtml(m.duration_minutes)} mins)</div>`;
+        if (m.meet_link) {
+          html += `<div><strong>Google Meet:</strong> <a href="${escHtml(m.meet_link)}" target="_blank" rel="noopener">${escHtml(m.meet_link)}</a></div>`;
+        } else if (m.calendar_status === "not_configured") {
+          html += `<div style="color:#6b7280;">Google Calendar OAuth not yet connected (saved locally).</div>`;
+        }
+        return html;
       }
       if (m.status === "rejected") {
         return `<div><strong>Rejection reason:</strong> ${escHtml(m.rejection_reason || "No reason provided")}</div>`;
@@ -801,7 +808,7 @@
                 ${renderMeetingStatusDetails(m)}
                 <div class="meeting-controls">
                   <input id="adm-date-${m.id}" type="text" placeholder="Date (YYYY-MM-DD)" value="${escHtml(m.scheduled_date || m.preferred_date || "")}" />
-                  <input id="adm-time-${m.id}" type="text" placeholder="Time (e.g. 6:00 PM)" value="${escHtml(m.scheduled_time || m.preferred_time || "")}" />
+                  <input id="adm-time-${m.id}" type="text" placeholder="Time (e.g. 8:00 PM)" value="${escHtml(m.scheduled_time || m.preferred_time || "")}" />
                   <input id="adm-dur-${m.id}" type="number" min="5" max="480" placeholder="Duration (mins)" value="${escHtml(m.duration_minutes || 30)}" />
                   <button type="button" class="btn-sm btn-accept" onclick="reviewMeeting(${m.id}, 'accept')">Accept / Set Slot</button>
                   <input class="full" id="adm-rej-${m.id}" type="text" placeholder="Rejection reason (optional)" value="${escHtml(m.rejection_reason || "")}" />

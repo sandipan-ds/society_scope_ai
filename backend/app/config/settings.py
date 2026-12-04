@@ -90,6 +90,14 @@ class Settings(BaseSettings):
     twilio_token: str = Field(default="")
     twilio_from: str = Field(default="")
 
+    # Society Google Calendar & Google Meet integration (OAuth 2.0).
+    society_email: str = Field(default="mycoopsoc@gmail.com")
+    society_timezone: str = Field(default="Asia/Kolkata")
+    google_calendar_enabled: bool = Field(default=True)
+    google_calendar_id: str = Field(default="primary")
+    google_client_secret_file: str = Field(default="data/app_state/google_client_secret.json")
+    google_token_file: str = Field(default="data/app_state/google_calendar_token.json")
+
     def _resolve(self, raw: str) -> Path:
         path = Path(raw)
         if not path.is_absolute():
@@ -122,6 +130,14 @@ class Settings(BaseSettings):
         if not path.exists():
             raise FileNotFoundError(f"Members data workbook not found: {path}")
         return path
+
+    @property
+    def google_client_secret_path(self) -> Path:
+        return self._resolve(self.google_client_secret_file)
+
+    @property
+    def google_token_path(self) -> Path:
+        return self._resolve(self.google_token_file)
 
 
 @lru_cache

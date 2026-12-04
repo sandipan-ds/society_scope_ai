@@ -24,7 +24,45 @@ from app.workbook import WorkbookUser
 # In-memory multi-turn prompt state for incomplete meeting requests,
 # keyed by (user_id, session_id).
 _PENDING_MEETINGS: dict[tuple[int, str], dict] = {}
-_CANCEL_RE = re.compile(r"^(?:cancel|abort|never\s*mind|stop|exit)$", re.IGNORECASE)
+_CANCEL_RE = re.compile(r"^(?:cancel|abort|never\s*mind|stop|exit|no|nope|not\s+now|dismiss)[!.\s]*$", re.IGNORECASE)
+_YES_RE = re.compile(r"^(?:yes|yeah|yep|sure|ok|okay|please|continue|go\s+ahead)[!.\s]*$", re.IGNORECASE)
+_YES_PREFIX_RE = re.compile(r"^(?:yes|yeah|yep|sure|ok|okay)\s*[,:-]\s*", re.IGNORECASE)
+_RESUME_REMINDER = (
+    "\n\nYou were asking to request a committee meeting earlier — would you like to "
+    "make a request for the same? (Reply \"yes\" or share what it's about, or \"no\" to cancel.)"
+)
+_QUESTION_START_RE = re.compile(
+    r"^(?:what|when|where|who|whom|whose|which|how|why|can\s+i|could\s+i|may\s+i|"
+    r"am\s+i|is\s+there|are\s+there|do\s+i|did\s+i|was\s+i|have\s+i|show|check|get|list|tell)\b",
+    re.IGNORECASE,
+)
+
+
+def _should_pivot_away_from_pending_meeting(query: str, decision) -> bool:
+    """Return True when the user asked a different question instead of providing
+    meeting details, so we never hijack an unrelated query as a meeting topic."""
+    q = query.strip()
+    if classify_greeting(q) is not None or is_off_topic(q):
+        return True
+    if decision.route is Route.HYBRID:
+        return True
+    if decision.route is Route.PRIVATE:
+        parsed = parse_private(q)
+        if parsed.intent not in (PrivateIntent.MEETING_REQUEST, PrivateIntent.SUMMARY):
+            return True
+        if parsed.intent is PrivateIntent.SUMMARY and not re.search(
+            r"\b(?:meeting|committee|discuss)\b", q, re.IGNORECASE
+        ):
+            if _QUESTION_START_RE.search(q) or q.endswith("?"):
+                return True
+    if decision.route is Route.PUBLIC:
+        if search.is_latest_or_named_doc_query(q):
+            return True
+        if (_QUESTION_START_RE.search(q) or q.endswith("?")) and not re.search(
+            r"\b(?:meeting|committee)\b", q, re.IGNORECASE
+        ):
+            return True
+    return False
 
 
 @dataclass
@@ -54,43 +92,80 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
     # 2. Multi-turn meeting request follow-up (authenticated resident)
     # ------------------------------------------------------------------
     session_key = (user.id, session_id) if (user is not None and user.flat_no is not None) else None
+    remind_pending_meeting = False
+
     if session_key is not None and session_key in _PENDING_MEETINGS:
-        if _CANCEL_RE.match(query.strip()):
+        pending = _PENDING_MEETINGS[session_key]
+        stage = pending.get("stage", "awaiting_details")
+        raw = query.strip()
+
+        if _CANCEL_RE.match(raw):
             _PENDING_MEETINGS.pop(session_key, None)
             return ChatResponse(route_type="private", answer="Cancelled the committee meeting request.")
 
-        # If the user switched to a clear public/off-topic/greeting query, clear pending
-        # unless it looks like they are supplying meeting details/dates.
-        pending = _PENDING_MEETINGS[session_key]
-        topic, reason, pref_date, pref_time = extract_meeting_details(query)
-        pref_date = pref_date or pending.get("preferred_date")
-        pref_time = pref_time or pending.get("preferred_time")
+        if stage == "confirm_resume":
+            if _YES_RE.match(raw):
+                pending["stage"] = "awaiting_details"
+                return ChatResponse(
+                    route_type="private",
+                    answer=(
+                        "Sure — please share what the meeting is about and why it is needed "
+                        "(plus an optional preferred date and time, or say 'cancel' to abort)."
+                    ),
+                )
+            if _should_pivot_away_from_pending_meeting(query, decision):
+                # User moved on again after the reminder — clear so we don't nag.
+                _PENDING_MEETINGS.pop(session_key, None)
+            else:
+                stripped = _YES_PREFIX_RE.sub("", raw).strip()
+                topic, reason, pref_date, pref_time = extract_meeting_details(stripped)
+                pref_date = pref_date or pending.get("preferred_date")
+                pref_time = pref_time or pending.get("preferred_time")
+                if topic and reason:
+                    _PENDING_MEETINGS.pop(session_key, None)
+                    answer = private_context.create_chat_meeting_request(
+                        user,
+                        topic=topic,
+                        reason=reason,
+                        preferred_date=pref_date,
+                        preferred_time=pref_time,
+                    )
+                    add_audit_log(user.id, "query_private", f"chat meeting submit: {topic[:80]!r}")
+                    return ChatResponse(route_type="private", answer=answer)
+                _PENDING_MEETINGS.pop(session_key, None)
+        elif _should_pivot_away_from_pending_meeting(query, decision):
+            # User switched to another question without cancelling: answer it and remind once.
+            pending["stage"] = "confirm_resume"
+            remind_pending_meeting = True
+        else:
+            topic, reason, pref_date, pref_time = extract_meeting_details(query)
+            pref_date = pref_date or pending.get("preferred_date")
+            pref_time = pref_time or pending.get("preferred_time")
 
-        if topic and reason and not is_off_topic(query) and classify_greeting(query) is None:
+            if topic and reason:
+                _PENDING_MEETINGS.pop(session_key, None)
+                answer = private_context.create_chat_meeting_request(
+                    user,
+                    topic=topic,
+                    reason=reason,
+                    preferred_date=pref_date,
+                    preferred_time=pref_time,
+                )
+                add_audit_log(user.id, "query_private", f"chat meeting submit: {topic[:80]!r}")
+                return ChatResponse(route_type="private", answer=answer)
+
+            if pref_date or pref_time:
+                pending["preferred_date"] = pref_date
+                pending["preferred_time"] = pref_time
+                return ChatResponse(
+                    route_type="private",
+                    answer=(
+                        "Got the preferred timing. Please also tell me what the meeting is about "
+                        "and why it is needed (or say 'cancel' to abort)."
+                    ),
+                )
+
             _PENDING_MEETINGS.pop(session_key, None)
-            answer = private_context.create_chat_meeting_request(
-                user,
-                topic=topic,
-                reason=reason,
-                preferred_date=pref_date,
-                preferred_time=pref_time,
-            )
-            add_audit_log(user.id, "query_private", f"chat meeting submit: {topic[:80]!r}")
-            return ChatResponse(route_type="private", answer=answer)
-
-        if pref_date or pref_time:
-            pending["preferred_date"] = pref_date
-            pending["preferred_time"] = pref_time
-            return ChatResponse(
-                route_type="private",
-                answer=(
-                    "Got the preferred timing. Please also tell me what the meeting is about "
-                    "and why it is needed (or say 'cancel' to abort)."
-                ),
-            )
-
-        # Otherwise drop stale pending state and handle the new message normally.
-        _PENDING_MEETINGS.pop(session_key, None)
 
     # ------------------------------------------------------------------
     # 3. Pure greetings / polite conversational responses (no RAG needed)
@@ -98,7 +173,10 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
     greeting_reply = classify_greeting(query)
     if greeting_reply is not None:
         add_audit_log(user.id if user else None, "query_public", f"chat greeting: {query[:120]!r}")
-        return ChatResponse(route_type="public", answer=greeting_reply, citations=[])
+        return _with_meeting_reminder(
+            ChatResponse(route_type="public", answer=greeting_reply, citations=[]),
+            remind_pending_meeting,
+        )
 
     # ------------------------------------------------------------------
     # 4. PRIVATE — requires authenticated resident
@@ -116,6 +194,7 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
         if parsed.intent is PrivateIntent.MEETING_REQUEST:
             if not parsed.topic or not parsed.reason:
                 _PENDING_MEETINGS[(user.id, session_id)] = {
+                    "stage": "awaiting_details",
                     "preferred_date": parsed.preferred_date,
                     "preferred_time": parsed.preferred_time,
                 }
@@ -139,9 +218,12 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
 
         answer = private_context.answer_private(query, user.flat_no)
         add_audit_log(user.id, "query_private", f"chat private: {query[:120]!r}")
-        return ChatResponse(
-            route_type="private",
-            answer=composer.compose_private(query, answer),
+        return _with_meeting_reminder(
+            ChatResponse(
+                route_type="private",
+                answer=composer.compose_private(query, answer),
+            ),
+            remind_pending_meeting,
         )
 
     # ------------------------------------------------------------------
@@ -160,10 +242,13 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
         add_audit_log(user.id, "query_private", f"chat hybrid: {query[:120]!r}")
         answer = composer.compose_hybrid(query, summary, chunks)
         citations = [] if "could not find" in answer.lower() else _citations(chunks)
-        return ChatResponse(
-            route_type="hybrid",
-            answer=answer,
-            citations=citations,
+        return _with_meeting_reminder(
+            ChatResponse(
+                route_type="hybrid",
+                answer=answer,
+                citations=citations,
+            ),
+            remind_pending_meeting,
         )
 
     # ------------------------------------------------------------------
@@ -171,10 +256,13 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
     # ------------------------------------------------------------------
     if is_off_topic(query):
         add_audit_log(user.id if user else None, "query_public", f"chat off-topic blocked: {query[:120]!r}")
-        return ChatResponse(
-            route_type="public",
-            answer=templates.MISSING_DOCUMENT_MESSAGE,
-            citations=[],
+        return _with_meeting_reminder(
+            ChatResponse(
+                route_type="public",
+                answer=templates.MISSING_DOCUMENT_MESSAGE,
+                citations=[],
+            ),
+            remind_pending_meeting,
         )
 
     # ------------------------------------------------------------------
@@ -191,11 +279,20 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
     add_audit_log(user.id if user else None, "query_public", f"chat public: {query[:120]!r}")
     answer = composer.compose_public(query, chunks, allow_broad_summary=is_latest)
     citations = [] if "could not find" in answer.lower() else _citations(chunks)
-    return ChatResponse(
-        route_type="public",
-        answer=answer,
-        citations=citations,
+    return _with_meeting_reminder(
+        ChatResponse(
+            route_type="public",
+            answer=answer,
+            citations=citations,
+        ),
+        remind_pending_meeting,
     )
+
+
+def _with_meeting_reminder(resp: ChatResponse, remind: bool) -> ChatResponse:
+    if remind and not resp.refused:
+        resp.answer = resp.answer + _RESUME_REMINDER
+    return resp
 
 
 def _citations(chunks) -> list[dict]:

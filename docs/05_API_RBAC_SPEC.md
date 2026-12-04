@@ -25,31 +25,29 @@ Can access limited operational or visitor-related information only.
 ### Resident permissions
 Allowed:
 
-- ask public document questions
-- ask for own dues
-- ask for own payment history
-- ask for own complaints
+- ask public document questions (and polite greetings)
+- ask for own dues, fines, total charges, and payment history
 - ask for own profile data
+- request email/SMS account summaries sent to own registered contact
+- submit and view own committee meeting requests
 
 Denied:
 
-- another resident's dues
-- another resident's payments
-- another resident's complaint history
+- another resident's dues, fines, payments, or meeting requests
 - raw audit logs
-- admin ingestion controls
+- admin ingestion or committee review controls
 
 ### Admin permissions
 Allowed:
 
-- upload documents
-- trigger ingestion
-- view ingestion status
+- upload, list, and delete society documents
+- trigger ingestion and view ingestion status
 - view audit logs
-- view operational query logs
+- send current-month unpaid dues reminder broadcasts
+- list, accept/modify (date, time, duration), reject (with optional reason), and delete committee meeting requests
 - ask public questions
 
-Admin access to private resident data should be explicit and policy-scoped, not assumed. For MVP, prefer **no open-ended admin access to all private resident data through chat** unless a specific business rule is implemented.
+Admin access to private resident financial data should be explicit and policy-scoped, not assumed. For MVP, **no open-ended admin access to resident dues/fines through chat** is allowed. Admins use the scoped committee meeting workflow solely to review meeting requests.
 
 ### Staff permissions
 Allowed only if implemented:
@@ -71,25 +69,7 @@ Any endpoint returning private resident data must require a valid JWT.
 ## Authentication endpoints
 
 ### POST /auth/register
-Creates a user account for local/demo usage.
-
-Request body:
-
-```json
-{
-  "email": "resident1@example.com",
-  "password": "StrongPassword123",
-  "full_name": "Demo Resident"
-}
-```
-
-Response:
-
-```json
-{
-  "message": "User registered successfully"
-}
-```
+Disabled in the Excel-only runtime (`501 Not Implemented`). Resident accounts are managed in the Excel `Residents` sheet; admin accounts are managed in `data/app_state/users.json`.
 
 ### POST /auth/login
 Returns access token and role context.
@@ -122,9 +102,10 @@ Response:
 
 ```json
 {
-  "user_id": "uuid",
-  "email": "resident1@example.com",
-  "roles": ["resident"]
+  "user_id": 10101,
+  "email": "meera_bhatt@demooutlook.com",
+  "roles": ["resident"],
+  "flat_no": "101"
 }
 ```
 
@@ -151,7 +132,7 @@ Response shape:
 ```json
 {
   "route_type": "private",
-  "answer": "Your outstanding dues for July 2026 are AUD 2,500.",
+  "answer": "Resident of flat 101. Outstanding charges total Rs 3,500...",
   "citations": [],
   "refused": false
 }
@@ -165,8 +146,10 @@ Public response shape:
   "answer": "Visitor timings are 8 AM to 10 PM.",
   "citations": [
     {
-      "title": "Visitor Policy Notice",
-      "document_id": "doc-123"
+      "document_id": 4,
+      "title": "Visitor Policy",
+      "document_type": "policy",
+      "issue_date": "2026-07-22"
     }
   ],
   "refused": false
@@ -190,35 +173,56 @@ Refusal response shape:
 Returns authenticated resident profile.
 
 ### GET /me/dues
-Returns dues for authenticated resident.
+Returns unpaid/partial monthly dues and `total_due` for authenticated resident.
 
 ### GET /me/payments
-Returns payment history for authenticated resident.
+Returns paid monthly charge history for authenticated resident.
 
-### GET /me/complaints
-Returns complaint history for authenticated resident.
+### GET /me/fines
+Returns fines and `total_unpaid_fines` for authenticated resident.
 
-### GET /me/vehicles
-Returns registered vehicles for authenticated resident.
+### GET /me/meetings
+Returns committee meeting requests submitted by the authenticated resident's flat.
 
-All `/me/*` endpoints require JWT and must be scoped to the authenticated resident only.
+### POST /me/meetings
+Submits a new committee meeting request (`topic`, `reason`, optional `preferred_date`, optional `preferred_time`) for the authenticated resident's flat and notifies active admins.
+
+All `/me/*` endpoints require JWT and must be scoped strictly to the authenticated resident's flat (`flat_no` from token; admins without a flat receive `404`).
 
 ## Admin endpoints
 
 ### POST /admin/documents/upload
-Uploads a document for ingestion.
+Uploads a `.pdf`, `.txt`, or `.md` document for ingestion (`notice`, `policy`, `agm_minutes`, `circular`).
+
+### GET /admin/documents
+Lists all registered society documents.
+
+### DELETE /admin/documents/{document_id}
+Deletes document metadata, ingestion jobs, file, and Chroma embeddings.
 
 ### POST /admin/documents/ingest
-Triggers or confirms ingestion.
+Processes all `pending` ingestion jobs.
 
 ### GET /admin/ingestion-jobs
-Returns ingestion job status.
+Returns ingestion job status (`pending`, `processing`, `completed`, `failed`).
+
+### POST /admin/notify/reminders
+Emails monthly dues reminders to members whose current month is unpaid.
+
+### GET /admin/meetings
+Lists all resident committee meeting requests.
+
+### POST /admin/meetings/{request_id}/accept
+Accepts (or updates date/time and accepts) a meeting request with `scheduled_date`, `scheduled_time`, and `duration_minutes`, notifying the requesting resident (`422` if date or time is missing).
+
+### POST /admin/meetings/{request_id}/reject
+Rejects a meeting request with an optional `reason` and notifies the requesting resident.
+
+### DELETE /admin/meetings/{request_id}
+Deletes a meeting request record.
 
 ### GET /admin/audit-logs
-Returns audit log summaries.
-
-### GET /admin/query-logs
-Returns query log summaries.
+Returns audit log summaries (supports `limit` 1–500).
 
 All `/admin/*` endpoints require admin role.
 
@@ -234,9 +238,10 @@ Allowed:
 - "What is the visitor policy?" from any public user
 
 Denied:
-- "Show dues for flat B-302" from resident
+- "Show dues for flat 302" from resident
 - "How much does my neighbor owe?" from resident
 - "Show payment details of resident ID 18" from resident or staff
+- "Show flat 302's meeting request" from resident
 
 ## Refusal policy
 

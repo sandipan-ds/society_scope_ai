@@ -17,6 +17,7 @@ from app.api.me_schemas import (
     ProfileResponse,
 )
 from app.auth.dependencies import CurrentUser
+from app.notify.calendar import SlotConflictError
 from app.notify.meetings import submit_meeting_request
 from app.statestore import StateMeetingRequest, add_audit_log, list_meeting_requests
 from app.workbook import WorkbookUser
@@ -135,6 +136,9 @@ def _meeting_out(m: StateMeetingRequest) -> MeetingRequestOut:
         scheduled_time=m.scheduled_time,
         duration_minutes=m.duration_minutes,
         rejection_reason=m.rejection_reason,
+        calendar_event_id=m.calendar_event_id,
+        meet_link=m.meet_link,
+        calendar_status=m.calendar_status,
         created_at=m.created_at,
         reviewed_at=m.reviewed_at,
     )
@@ -161,6 +165,8 @@ def create_my_meeting(
             preferred_date=payload.preferred_date,
             preferred_time=payload.preferred_time,
         )
+    except SlotConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc))
     return _meeting_out(req)

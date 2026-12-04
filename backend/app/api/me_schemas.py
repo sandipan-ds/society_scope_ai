@@ -69,5 +69,8 @@ class MeetingRequestOut(BaseModel):
     scheduled_time: str | None
     duration_minutes: int | None
     rejection_reason: str | None
+    calendar_event_id: str | None = None
+    meet_link: str | None = None
+    calendar_status: str | None = None
     created_at: str
     reviewed_at: str | None

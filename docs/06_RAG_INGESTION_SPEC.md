@@ -65,69 +65,46 @@ Upload document
 
 ## Chunking strategy
 
-Recommended starting configuration:
+Implemented configuration (`app/ingestion/chunker.py`):
 
-- chunk size: 500 to 800 tokens
-- overlap: 50 to 100 tokens
-
-Chunking goals:
-
-- preserve enough context for policy answers
-- avoid extremely small fragments
-- avoid giant chunks that hurt retrieval precision
+- chunk size: ~600 tokens (`2,400` chars at ~4 chars/token)
+- overlap: ~80 tokens (`320` chars)
+- section-aware splitting: markdown headings are never merged across sections, keeping each chunk topically focused
 
 ## Metadata schema for each chunk
 
-Each chunk should include at least:
+Each chunk stored in Chroma (`society_docs_m3`) includes:
 
-- document_id
-- title
-- document_type
-- source_file
-- issue_date
-- page_number
-- society_name
-- applicable_role
-- version
-- tags
+- `document_id`
+- `title`
+- `document_type`
+- `source_file`
+- `issue_date`
+- `chunk_index`
+- `society_name`
+- `applicable_role`
 
-Optional useful fields:
+## Vector storage & embeddings
 
-- building_scope
-- flat_scope
-- validity_start
-- validity_end
-
-## Vector storage recommendation
-
-### Local MVP
-Use Chroma.
-
-### Later scale-up options
-- Pinecone
-- Weaviate
-- FAISS if kept local and simple
+- **Local MVP:** Persistent Chroma (`data/chroma/`, collection `society_docs_m3`, cosine space).
+- **Embeddings:** Local **`BGE-M3 int8`** ONNX (`data/models/bge-m3-int8/`, 1024-dim multilingual, torch-free via `onnxruntime` + `tokenizers`), supporting English, Hindi, and Marathi queries and documents in one vector space (`embedding_num_threads=1` at runtime for determinism).
 
 ## Retrieval strategy
 
-Use **hybrid retrieval** where possible:
-
-- semantic search
-- keyword-aware matching
-- metadata filtering
-
-If the first MVP is simpler, start with semantic retrieval + metadata filtering, then add keyword support.
+- **Semantic retrieval:** Top-`k` (`DEFAULT_TOP_K = 16`) filtered by `MAX_DISTANCE = 0.55`.
+- **Domain guard:** `composer.py` verifies distinctive question-keyword overlap against retrieved chunks (for Latin-script queries) and blocks explicit off-topic requests (`guardrails/__init__.py`) before reaching the LLM.
+- **Date-aware latest-document retrieval:** For queries asking about latest meetings, document updates, or named `Month Year` meetings (e.g. `"June 2026 AGM"`), `search.get_latest_documents_chunks()` sorts `documents.json` by `issue_date` descending and loads ordered chunks directly by `document_id`.
 
 ## Retrieval routes
 
 ### Public route
-Use vector retrieval only.
+Uses vector retrieval (or date-aware document retrieval for latest-update queries) only. Pure greetings are answered without RAG.
 
 ### Private route
-Use SQL only.
+Uses the Excel workbook (and `meeting_requests.json` for meeting requests) only — never sent to external LLMs.
 
 ### Hybrid route
-Use vector retrieval plus SQL.
+Uses vector retrieval plus scoped workbook summary.
 
 ## Query classification expectations
 
@@ -154,40 +131,35 @@ Hybrid:
 
 ## Retrieval parameters
 
-Suggested defaults:
+Current defaults (`app/retrieval/search.py`):
 
-- top_k: 4 to 6 chunks
-- metadata filters where applicable
-- fallback if no relevant chunk found
+- `DEFAULT_TOP_K = 16` (wide enough that the Maharashtra Co-operative Societies Act does not crowd out shorter policy/notice chunks)
+- `MAX_DISTANCE = 0.55` (calibrated for `BGE-M3 int8` via `scripts/measure_threshold.py`)
+- deterministic fallback message (`citations: []`) when no chunk passes the distance/domain check
 
 ## Prompt assembly inputs
 
-For public answers, prompt context should include:
+For public answers, prompt context includes:
 
 - user question
-- top retrieved chunks
-- citation metadata
-- instruction to stay grounded
+- top retrieved chunks (`chunks[:6]`) formatted with `[Title | Issue Date: YYYY-MM-DD]`
+- `PUBLIC_PROMPT_SYSTEM` strict grounding instructions
 
-For hybrid answers, prompt context should include:
+For hybrid answers, the deterministic composer combines:
 
-- user question
-- private SQL summary
-- retrieved document chunks
-- role context
-- refusal rules
+- scoped workbook `private_summary` (`"Your account: ..."`)
+- extracted policy sentences + citation (`"Society rule: ..."`)
 
 ## Citation rules
 
 For document-backed answers:
 
-- cite source title
-- optionally cite page number if available
-- never fabricate citations
+- cite `{document_id, title, document_type, issue_date}` from retrieval metadata
+- never fabricate citations (citations are stripped whenever an answer contains `"could not find"`)
 
-For SQL-backed answers:
+For private workbook answers:
 
-- do not pretend SQL rows are document citations
+- do not pretend workbook rows are document citations (`citations: []`)
 - format as personal account information without fake references
 
 ## Failure handling
@@ -216,15 +188,14 @@ If a notice or policy is re-uploaded:
 - prefer the latest valid version in retrieval
 - optionally archive superseded versions
 
-## MVP corpus recommendation
+## Current official corpus (12 PDFs)
 
-Start with a synthetic corpus such as:
+Registered via `scripts/register_docs.py` across 4 folders (`400` chunks in `society_docs_m3`):
 
-- 1 society handbook
-- 5 policy documents
-- 10 notices
-- 5 AGM/resolution documents
-- 5 maintenance/vendor updates
+- `data/soc_rules/` (5 policy PDFs: Vendor Contacts, Managing Committee Contacts, Parking, Pet, Visitor)
+- `data/mah_housing_soc_rules/` (1 statutory PDF: Maharashtra Co-operative Societies Act, 1960)
+- `data/mins_of_meeting/` (3 PDFs: AGM Sep 2025, GBM Mar 2026, AGM Jun 2026)
+- `data/notices/` (3 PDFs: Festival Circular, Lift Maintenance, Water Supply Interruption)
 
 ## Coding agent notes
 

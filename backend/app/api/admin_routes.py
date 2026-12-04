@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from app.auth.dependencies import require_admin
 from app.config.settings import get_settings
+from app.notify.calendar import SlotConflictError
 from app.notify.meetings import accept_meeting_request, reject_meeting_request
 from app.statestore import (
     StateDocument,
@@ -228,6 +229,9 @@ class AdminMeetingOut(BaseModel):
     scheduled_time: str | None
     duration_minutes: int | None
     rejection_reason: str | None
+    calendar_event_id: str | None = None
+    meet_link: str | None = None
+    calendar_status: str | None = None
     reviewed_by: int | None
     reviewed_at: str | None
     created_at: str
@@ -258,6 +262,9 @@ def _admin_meeting_out(m: StateMeetingRequest) -> AdminMeetingOut:
         scheduled_time=m.scheduled_time,
         duration_minutes=m.duration_minutes,
         rejection_reason=m.rejection_reason,
+        calendar_event_id=m.calendar_event_id,
+        meet_link=m.meet_link,
+        calendar_status=m.calendar_status,
         reviewed_by=m.reviewed_by,
         reviewed_at=m.reviewed_at,
         created_at=m.created_at,
@@ -285,6 +292,8 @@ def accept_committee_meeting(
         )
     except LookupError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting request not found")
+    except SlotConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc))
     return _admin_meeting_out(req)

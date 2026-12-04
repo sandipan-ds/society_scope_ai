@@ -44,7 +44,7 @@ The workbook must be designed to meet the following goals:
 
 ## Workbook structure
 
-The workbook should contain the following worksheets:
+The workbook contains **10 worksheets**:
 
 1. `Residents`
 2. `Maintenance Charges`
@@ -54,6 +54,8 @@ The workbook should contain the following worksheets:
 6. `Noise Violation Fines`
 7. `Property Damage Fines`
 8. `Miscellaneous Fines`
+9. `Total Charges`
+10. `Payments`
 
 If a new fine category is needed in the future, users should be able to duplicate any existing fine worksheet and rename it without changing the workbook design.
 
@@ -211,9 +213,22 @@ It should not require monthly financial columns.
 
 ### Maintenance Charges worksheet
 
-Every resident should have a default maintenance charge of **INR 3,500** for every month from `Jan-26` through `Dec-26`.
+Every resident has a base monthly maintenance charge of **INR 3,500** for every month from `Jan-26` through `Dec-26`. (`scripts/fix_maintenance_base.py` keeps `Maintenance Charges` as the base ₹3,500 so fines are not double-counted.)
 
-These values should be pre-filled when the workbook is created.
+### Total Charges worksheet
+
+`Total Charges` uses the same financial column layout and holds the monthly payable total:
+
+**Total Amount Due = INR 3,500 + Sum of all applicable fines for that month**
+
+In Excel this is formula-driven (`=SUM(...)`), and `fill_charges.py` can also calculate and fill monthly totals up to the current month (or write `=SUM(...)` formulas with `--formulas`). The backend (`backend/app/workbook/store.py`) independently sums `base_maintenance_charge` + all 6 fine sheets at runtime.
+
+### Payments worksheet
+
+`Payments` uses the same financial column layout and tracks monthly settlement status per flat:
+- `"Paid"` — settled for that month's total (maintenance + fines)
+- `"Unpaid"` / blank / `0` — unpaid (`0` represents unfilled months; `fill_charges.py` fills unfilled months up to the current month as `"Paid"`, keeping current/last month `"Unpaid"` for demo accounts `603` and `702`)
+- numeric amount — legacy amount mode (`>= total` = `paid`, `> 0` = `partial`)
 
 ### Fine worksheets
 
@@ -349,6 +364,19 @@ This creates a simple workflow:
 3. review monthly totals in `Maintenance Charges`
 
 This keeps the workbook practical for common users and avoids any dependency on database administration.
+
+---
+
+## JSON State Store (`data/app_state/`)
+
+App-managed metadata and append-heavy operational records live outside the Excel workbook in human-readable JSON/JSONL files managed by `backend/app/statestore.py` and `backend/app/notify/service.py`:
+
+- `users.json` — seeded admin accounts (`admin1@society.in`, `admin2@society.in`)
+- `documents.json` — metadata for registered/uploaded society PDFs/docs
+- `ingestion_jobs.json` — document ingestion job statuses
+- `audit_logs.json` — authentication, query, refusal, upload, notification, and meeting audit trail
+- `meeting_requests.json` — resident-to-committee meeting requests, status (`pending` / `accepted` / `modified` / `rejected`), scheduled date/time/duration, and rejection reasons
+- `outbox.jsonl` — notification audit log and dev outbox for email/SMS sends
 
 ---
 

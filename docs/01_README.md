@@ -7,7 +7,7 @@ A secure hybrid RAG project for answering housing society questions with a clear
 This system answers:
 
 - **Public questions** from housing rules, notices, circulars, and AGM minutes
-- **Private questions** such as a resident's dues, payments, complaints, and profile data
+- **Private questions** such as a resident's dues, fines, payment status, profile data, and committee meeting requests
 - **Hybrid questions** that require both document retrieval and private Excel workbook lookup
 
 The core design principle is:
@@ -42,61 +42,57 @@ These are enough to let a coding agent build the project with much less back-and
 ## Suggested local repo structure
 
 ```text
-housing-society-ai/
-├── README.md
-├── PRD.md
-├── ARCHITECTURE.md
-├── DB_SCHEMA.md
-├── API_RBAC_SPEC.md
-├── RAG_INGESTION_SPEC.md
-├── PROMPT_GUARDRAILS.md
-├── SYNTHETIC_DATA_AND_TESTS.md
-├── BUILD_ORDER.md
+society_scope_ai/
+├── README / USER.md / ADMIN.md / DEPLOY.md / AGENTS.md
+├── demo-login.html
+├── fill_charges.py
+├── soc_agent.py / run.bat / run.ps1
+├── start.ps1 / start.sh / Dockerfile / docker-compose.yml
+├── docs/
 ├── backend/
 │   ├── app/
 │   │   ├── api/
 │   │   ├── auth/
 │   │   ├── chat/
-│   │   ├── workbook/
-│   │   ├── ingestion/
-│   │   ├── retrieval/
-│   │   ├── prompts/
+│   │   ├── config/
 │   │   ├── guardrails/
-│   │   ├── logging/
+│   │   ├── ingestion/
+│   │   ├── notify/
+│   │   ├── prompts/
+│   │   ├── retrieval/
+│   │   ├── workbook/
+│   │   ├── statestore.py
 │   │   └── main.py
 │   ├── tests/
 │   ├── requirements.txt
 │   └── .env.example
-├── frontend/
-│   ├── src/
-│   ├── public/
-│   └── package.json
 ├── data/
-│   ├── sample_docs/
-│   ├── synthetic_excel/
-│   └── eval_queries/
-├── scripts/
-│   ├── seed_workbook.py
-│   ├── ingest_docs.py
-│   └── run_eval.py
-├── deployments/
-│   ├── docker/
-│   └── render_or_railway/
-└── docs/
-    ├── screenshots/
-    └── demo-notes/
+│   ├── app_state/
+│   ├── chroma/
+│   ├── eval_queries/
+│   ├── mah_housing_soc_rules/
+│   ├── members_data/
+│   ├── mins_of_meeting/
+│   ├── models/
+│   ├── notices/
+│   ├── soc_rules/
+│   └── uploads/
+└── scripts/
+    ├── register_docs.py
+    ├── run_eval.py
+    └── send_monthly_reminders.py
 ```
 
 ## Recommended build stack
 
 - **Backend**: Python + FastAPI
-- **Primary data source**: Excel workbook
-- **Optional backup database**: PostgreSQL later if needed
-- **Vector DB**: Chroma for local MVP, Pinecone/Weaviate later if needed
-- **LLM layer**: API-based LLM or local model abstraction
-- **Auth**: JWT + RBAC
-- **Frontend**: React / Next.js or simple React SPA
-- **Deployment**: Docker + Render/Railway/VPS
+- **Primary private data source**: Excel workbook (`openpyxl` + `pandas`, mtime-cached)
+- **App metadata store**: JSON files under `data/app_state/`
+- **Vector DB**: Local persistent Chroma (`BGE-M3 int8` multilingual ONNX embeddings)
+- **LLM layer**: OpenRouter -> NVIDIA NIM fallback chain, local Ollama (`gemma-4-e2b-it:latest`), and deterministic composer fallback
+- **Auth**: JWT + bcrypt + RBAC
+- **Frontend**: Zero-build demo console (`demo-login.html`); React SPA optional later
+- **Launcher & Deployment**: `run soc_agent` (`api` / `ollama` / `no-llm` / `nim`) + Docker Compose
 
 ## Project phases
 

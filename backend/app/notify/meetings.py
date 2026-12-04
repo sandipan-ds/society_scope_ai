@@ -5,11 +5,19 @@ Security rules:
     user's flat in the workbook, never from free-form text.
   - Requests live in the JSON state store (data/app_state/meeting_requests.json),
     never in vector embeddings.
+  - Accepted/preferred slots are validated against society office hours and
+    checked for local + Google Calendar conflicts before booking.
 """
 from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from app.notify.calendar import (
+    check_availability,
+    create_calendar_meeting,
+    parse_slot,
+    validate_office_hours,
+)
 from app.notify.service import send_email
 from app.statestore import (
     StateMeetingRequest,
@@ -42,6 +50,12 @@ def submit_meeting_request(
     clean_reason = reason.strip()[:1000]
     pref_date = preferred_date.strip() if preferred_date and preferred_date.strip() else None
     pref_time = preferred_time.strip() if preferred_time and preferred_time.strip() else None
+
+    if pref_date and pref_time:
+        start_dt, end_dt, norm_date, norm_time = parse_slot(pref_date, pref_time, duration_minutes=30)
+        validate_office_hours(start_dt, 30)
+        check_availability(start_dt, end_dt)
+        pref_date, pref_time = norm_date, norm_time
 
     req = create_meeting_request(
         flat_no=resident.flat_no,
@@ -83,28 +97,52 @@ def accept_meeting_request(
     scheduled_time: str | None = None,
     duration_minutes: int = 30,
 ) -> StateMeetingRequest:
-    """Accept (or modify date/time and accept) a meeting request and notify the member."""
+    """Validate office hours & schedule, create Google Calendar/Meet entry, and notify member."""
     req = get_meeting_request(request_id)
     if req is None:
         raise LookupError(f"Meeting request {request_id} not found")
 
-    final_date = (scheduled_date.strip() if scheduled_date else "") or (req.preferred_date or "")
-    final_time = (scheduled_time.strip() if scheduled_time else "") or (req.preferred_time or "")
+    raw_date = (scheduled_date.strip() if scheduled_date else "") or (req.preferred_date or "")
+    raw_time = (scheduled_time.strip() if scheduled_time else "") or (req.preferred_time or "")
 
-    if not final_date or not final_time:
+    if not raw_date or not raw_time:
         raise ValueError("Date and time are required when accepting a meeting request.")
-    if duration_minutes <= 0:
-        raise ValueError("Duration must be a positive number of minutes.")
 
-    was_modified = bool(
-        (req.preferred_date and final_date != req.preferred_date)
-        or (req.preferred_time and final_time != req.preferred_time)
+    start_dt, end_dt, final_date, final_time = parse_slot(raw_date, raw_time, duration_minutes)
+    validate_office_hours(start_dt, duration_minutes)
+    check_availability(start_dt, end_dt, exclude_request_id=req.id)
+
+    was_modified = False
+    if req.preferred_date and req.preferred_time:
+        try:
+            _, _, pref_norm_date, pref_norm_time = parse_slot(req.preferred_date, req.preferred_time, duration_minutes)
+            was_modified = (final_date != pref_norm_date) or (final_time != pref_norm_time)
+        except ValueError:
+            was_modified = (final_date != req.preferred_date) or (final_time != req.preferred_time)
+    elif req.preferred_date:
+        was_modified = final_date != req.preferred_date
+    elif req.preferred_time:
+        was_modified = final_time != req.preferred_time
+
+    cal_result = create_calendar_meeting(
+        request_id=req.id,
+        flat_no=req.flat_no,
+        resident_name=req.resident_name,
+        resident_email=req.resident_email,
+        topic=req.topic,
+        reason=req.reason,
+        start_dt=start_dt,
+        end_dt=end_dt,
     )
+
     req.status = "modified" if was_modified else "accepted"
     req.scheduled_date = final_date
     req.scheduled_time = final_time
     req.duration_minutes = duration_minutes
     req.rejection_reason = None
+    req.calendar_status = cal_result.get("status")
+    req.calendar_event_id = cal_result.get("event_id")
+    req.meet_link = cal_result.get("meet_link")
     req.reviewed_by = admin.id
     req.reviewed_at = datetime.now(timezone.utc).isoformat()
     update_meeting_request(req)
@@ -120,12 +158,14 @@ def accept_meeting_request(
             status_text = "accepted"
             subject = f"Meeting request #{req.id} accepted — {final_date} {final_time}"
 
+        meet_line = f"Google Meet Link: {req.meet_link}\n" if req.meet_link else ""
         body = (
             f"Dear {req.resident_name},\n\n"
             f"Your committee meeting request #{req.id} regarding \"{req.topic}\" has been {status_text}.\n\n"
             f"Confirmed Date: {final_date}\n"
             f"Confirmed Time: {final_time}\n"
-            f"Duration: {duration_minutes} minutes\n\n"
+            f"Duration: {duration_minutes} minutes\n"
+            f"{meet_line}\n"
             "Regards,\nSociety Committee\n"
         )
         send_email(req.resident_email, subject, body)
@@ -133,7 +173,7 @@ def accept_meeting_request(
     add_audit_log(
         admin.id,
         f"meeting_request_{req.status}",
-        f"req_id={req.id} flat={req.flat_no} date={final_date} time={final_time} duration={duration_minutes}m",
+        f"req_id={req.id} flat={req.flat_no} date={final_date} time={final_time} duration={duration_minutes}m cal={req.calendar_status}",
     )
     return req
 

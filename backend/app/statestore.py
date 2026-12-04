@@ -313,6 +313,9 @@ class StateMeetingRequest:
     scheduled_time: str | None = None
     duration_minutes: int | None = None
     rejection_reason: str | None = None
+    calendar_event_id: str | None = None
+    meet_link: str | None = None
+    calendar_status: str | None = None  # created | not_configured | failed
     reviewed_by: int | None = None
     reviewed_at: str | None = None
     created_at: str = field(default_factory=_now_iso)

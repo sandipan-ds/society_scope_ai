@@ -58,7 +58,8 @@ _OTHER_RESIDENT_DATA_PATTERNS = [
 # Private account intent (about oneself). Up to two words may sit between
 # "my" and the account keyword ("my late fee", "my unpaid dues").
 _PRIVATE_PATTERNS = [
-    r"\bmy\s+(\w+\s+){0,2}(dues?|charges?|payments?|fines?|fees?|flat|profile|phone|email|account|balance|meetings?|meeting\s+requests?)\b",
+    r"\bmy\s+(\w+\s+){0,2}(dues?|charges?|payments?|fines?|fees?|profile|phone|email|account|balance|meetings?|meeting\s+requests?)\b",
+    r"\bmy\s+(\w+\s+){0,2}flat\b(?!\s+(?:wall|ceiling|floor|door|window|balcony|pipe|tap|sink|drain|leak|seepage))",
     r"\bmy\s+(outstanding|pending)\b",
     r"\bdo\s+i\s+owe\b",
     r"\bdo\s+i\s+have\s+(any\s+)?(\w+\s+){0,2}(fines?|dues?|charges?|payments?|meetings?)\b",
