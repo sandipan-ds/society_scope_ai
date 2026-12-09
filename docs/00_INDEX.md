@@ -26,7 +26,7 @@ Read in this order:
 1. `AGENTS.md`
 2. `00_INDEX.md`
 3. `coding-agent-workflow.md`
-4. `01_README.md`
+4. `01_PROJECT_OVERVIEW.md`
 5. `02_PRD.md`
 6. `03_ARCHITECTURE.md`
 7. `04_DB_SCHEMA.md`
@@ -38,6 +38,7 @@ Read in this order:
 13. `10_CURRENT_PROGRESS.md`
 14. `11_PERSONALIZATION.md`
 15. `12_TROUBLESHOOTING.md`
+16. `13_FUNCTION_DEPENDENCY_TREE.md`
 
 This order moves from project intent to system design, then to implementation detail, and finally to project-state and collaboration docs.
 
@@ -46,7 +47,7 @@ This order moves from project intent to system design, then to implementation de
 Recommended order:
 
 1. `AGENTS.md`
-2. `01_README.md`
+2. `01_PROJECT_OVERVIEW.md`
 3. `02_PRD.md`
 4. `03_ARCHITECTURE.md`
 5. `05_API_RBAC_SPEC.md`
@@ -61,7 +62,7 @@ This path helps reviewers understand intent, constraints, and current implementa
 
 Recommended order:
 
-1. `01_README.md`
+1. `01_PROJECT_OVERVIEW.md`
 2. `02_PRD.md`
 3. `03_ARCHITECTURE.md`
 4. `09_BUILD_ORDER.md`
@@ -79,8 +80,8 @@ Root instruction file for coding agents. Defines repo-level rules, workflow expe
 ### `coding-agent-workflow.md`
 Detailed execution workflow for non-trivial coding-agent tasks. Explains how to classify work, inspect entry points and dependencies, identify critical and risky areas, choose the smallest safe change, and verify the result with tests and progress updates.
 
-### `01_README.md`
-High-level overview of the project, its purpose, audience, suggested repo structure, stack, development phases, and success criteria.
+### `01_PROJECT_OVERVIEW.md`
+High-level overview of the project, its purpose, audience, suggested repo structure, stack, development phases, and success criteria (end-user & validation guide lives in the root `README.md`).
 
 ### `02_PRD.md`
 Defines the product problem, goals, target users, MVP scope, functional expectations, non-functional requirements, and risks.
@@ -114,6 +115,9 @@ Defines communication and collaboration style expectations for the assistant and
 
 ### `12_TROUBLESHOOTING.md`
 Captures important bugs, fixes, root causes, and lessons learned.
+
+### `13_FUNCTION_DEPENDENCY_TREE.md`
+Top-down hierarchical function call trees per workflow/script, shared leaf-node impact map, and symptom-to-function debugging guide.
 
 ---
 
@@ -181,7 +185,7 @@ When adding or editing code, contributors should preserve these documented princ
 If you only remember one sequence, use this:
 
 1. `AGENTS.md`
-2. `01_README.md`
+2. `01_PROJECT_OVERVIEW.md`
 3. `02_PRD.md`
 4. `03_ARCHITECTURE.md`
 5. `04_DB_SCHEMA.md`

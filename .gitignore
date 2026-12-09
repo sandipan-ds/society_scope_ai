@@ -5,6 +5,7 @@
 # Runtime/generated data that should not be committed.
 data/
 *.onnx
+ALL_DOCS_COMBINED.md
 
 # Byte-compiled / cache.
 __pycache__/

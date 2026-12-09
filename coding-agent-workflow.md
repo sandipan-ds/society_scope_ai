@@ -40,7 +40,7 @@ Before coding, review the relevant project documents in order:
 
 1. `AGENTS.md`
 2. `00_INDEX.md`
-3. `01_README.md`
+3. `01_PROJECT_OVERVIEW.md`
 4. `02_PRD.md`
 5. `03_ARCHITECTURE.md`
 6. `04_DB_SCHEMA.md`

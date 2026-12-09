@@ -22,7 +22,7 @@ Status markers used here:
 
 **Project:** Housing Society AI Assistant  
 **Type:** Secure Hybrid RAG MVP  
-**Current phase:** Feature-complete MVP — Excel-first runtime + multilingual RAG + greetings/off-topic guardrails + committee meeting workflow + `run soc_agent` (`api` OpenRouter→NIM / `ollama` / `no-llm`); see `project_status.md` for summary.  
+**Current phase:** Feature-complete MVP — Excel-first runtime + multilingual RAG + greetings/off-topic guardrails + committee meeting workflow with live Google Calendar / Meet integration + `run soc_agent` (`api` OpenRouter→NIM / `ollama` / `no-llm`).
 **Goal:** Build a strong MVP with login, RAG for public documents, Excel-backed private resident data, and role-based access control.
 
 ---
@@ -35,7 +35,8 @@ Status markers used here:
 |---|---|---|
 | Project concept defined | ✅ | Secure hybrid RAG assistant for housing society use cases |
 | Resume-value direction defined | ✅ | Project aimed at strong MVP quality and recruiter appeal |
-| Core repo overview created | ✅ | README created |
+| Core repo overview created | ✅ | Root `README.md` + `docs/01_PROJECT_OVERVIEW.md` created |
+| Function dependency tree written | ✅ | `docs/13_FUNCTION_DEPENDENCY_TREE.md` (AST-verified call trees + leaf impact map + debugging index) |
 | Document index created | ✅ | INDEX created to guide reading order |
 | Product requirements written | ✅ | PRD created |
 | System architecture written | ✅ | Architecture doc created |
@@ -113,7 +114,7 @@ Status markers used here:
 | Query router | ✅ | `app/chat/router.py` — deterministic rule-based classify → public/private/hybrid/refused BEFORE any data access or LLM call; plain 3-4 digit flat numbers; guarded "another resident" policy-language false positive; committee meeting requests routed to private |
 | Greetings & off-topic guardrails | ✅ | `app/guardrails/__init__.py` — pure greetings/small-talk allowed; off-topic requests (weather, traffic, music/mantras, sports, coding) blocked deterministically before retrieval or LLM |
 | Date-aware latest-doc retrieval | ✅ | `app/retrieval/search.py` — latest meeting/document update and named Month+Year AGM queries pull chunks sorted by `issue_date` descending |
-| Committee meeting workflow | ✅ | `app/notify/meetings.py` + `app/notify/calendar.py` + `app/statestore.py` (`meeting_requests.json`) + `/me/meetings` + `/admin/meetings/{id}/{accept,reject}` + multi-turn chat flow; enforces society office hours (Mon–Fri 8–9 PM, Sat–Sun 11 AM–12 PM & 8–9 PM), checks local + Google Calendar conflicts, creates Google Meet links via OAuth 2.0 (`scripts/setup_google_calendar.py`), and notifies member/committee |
+| Committee meeting workflow | ✅ | `app/notify/meetings.py` + `app/notify/calendar.py` + `app/statestore.py` (`meeting_requests.json`) + `/me/meetings` + `/admin/meetings/{id}/{accept,reject}` + multi-turn chat flow; enforces society office hours (Mon–Fri 8–9 PM, Sat–Sun 11 AM–12 PM & 8–9 PM IST), checks local + Google Calendar `freeBusy` conflicts, creates live Google Calendar events + Google Meet links via OAuth 2.0 (`scripts/setup_google_calendar.py`), and notifies member/committee |
 | Local vs. cloud LLM split & launcher | ✅ | Default `.env` uses `LLM_PROVIDER=openrouter` (OpenRouter → NVIDIA NIM fallback → deterministic); `soc_agent.py` + `run.bat` / `run.ps1` launch backend + `demo-login.html` with `run soc_agent api` / `ollama` / `no-llm` / `nim` flags (`**/.env` excluded in `.dockerignore`) |
 | Public answer flow | ✅ | `app/chat/orchestrator.py` + `composer.py` — LLM-phrased grounded answers with deterministic two-stage extractor (chunk-coverage + max-IDF + coverage bonus + next-sentence continuation) as fallback; keyword-overlap domain guard; citations stripped on fallback |
 | LLM integration | ✅ | `app/chat/llm.py` — OpenRouter primary + `:free` models → NVIDIA NIM fallback (symmetric when `LLM_PROVIDER=nim`), plus local Ollama support; used ONLY for public answers; private data never sent |
@@ -136,7 +137,7 @@ Status markers used here:
 | Committee meeting UI panels | ✅ | `demo-login.html` includes resident **My committee meetings** form/status and admin **Committee meeting requests** accept/modify/reject panel |
 | Admin upload page | ⬜ | Not started (admin document API documented in `ADMIN.md`; curl/PowerShell flow works) |
 | Error/refusal states | ✅ | Refused answers render in red with `refused` badge; login/401/403 errors shown clearly; backend-down note in chat |
-| User guide | ✅ | `USER.md` in repo root updated for Excel-only runtime |
+| User guide | ✅ | Non-technical run, demo logins, and validation instructions merged into root `README.md` (duplicate `USER.md` removed) |
 | Admin guide | ✅ | `ADMIN.md` in repo root updated for JSON state store |
 
 ### Phase 7 — Quality, security, and polish
@@ -152,7 +153,7 @@ Status markers used here:
 | Guardrails & meetings tests | ✅ | `backend/tests/test_guardrails_and_meetings.py` — 11 passing (greetings, off-topic blocking, date-aware retrieval, meeting workflow, RBAC, outbox) |
 | Launcher & LLM chain tests | ✅ | `backend/tests/test_launcher_and_llm_chain.py` — 6 passing (OpenRouter -> NIM fallthrough, missing-key NIM fallback, Ollama/no-LLM, `run soc_agent` CLI) |
 | Eval harness | ✅ | `data/eval_queries/eval_queries.jsonl` (97 cases: 31 public / 34 private / 22 unauthorized / 10 hybrid) + `scripts/run_eval.py`; `public` (31/31), `unauthorized` (22/22), `hybrid` (10/10) verified after latest edits (note: 4 private evals + 5 legacy pytest balance assertions reflect pre-`fill_charges.py` workbook data) |
-| Live LLM smoke test | ✅ | `backend/tests/test_llm.py` — real OpenRouter call, skips when unconfigured; suite pins `LLM_ENABLED=false` for determinism |
+| Latest pytest verification snapshot | ✅ | Latest run in `backend/tests/` (`LLM_ENABLED=false`, sandbox): 90/97 passing; 5 balance assertions in `test_chat.py`/`test_notify.py` reflect pre-`fill_charges.py` workbook data, 1 live slot conflict (`2026-12-26 8:00 PM` already booked in live `meeting_requests.json`), and `test_llm.py` failed in offline sandbox |
 | Notification tests | ✅ | `backend/tests/test_notify.py` — self-service intents, outbox writes, admin broadcast scoping, RBAC |
 | Audit logging | ✅ | Login/me + `query_private`/`query_public` + `access_denied` + `upload_document`/`delete_document`/`ingest_trigger`/`ingestion_job` events all logged to `data/app_state/audit_logs.json` |
 | Deployment prep | ✅ | `Dockerfile` + `docker-compose.yml` + `.dockerignore` + `start.ps1`/`start.sh` + `DEPLOY.md` + `scripts/download_model.py`; Docker build verified end-to-end (health, public + private scoped answers) |
@@ -166,19 +167,24 @@ Status markers used here:
 The following documents are now available in the repo:
 
 1. `README.md`
-2. `00_INDEX.md`
-3. `02_PRD.md`
-4. `03_ARCHITECTURE.md`
-5. `04_DB_SCHEMA.md`
-6. `05_API_RBAC_SPEC.md`
-7. `06_RAG_INGESTION_SPEC.md`
-8. `07_PROMPT_GUARDRAILS.md`
-9. `08_SYNTHETIC_DATA_AND_TESTS.md`
-10. `09_BUILD_ORDER.md`
-11. `AGENTS.md`
-12. `10_CURRENT_PROGRESS.md`
-13. `11_PERSONALIZATION.md`
-14. `12_TROUBLESHOOTING.md`
+2. `ADMIN.md`
+3. `DEPLOY.md`
+4. `AGENTS.md`
+5. `coding-agent-workflow.md`
+6. `docs/00_INDEX.md`
+7. `docs/01_PROJECT_OVERVIEW.md`
+8. `docs/02_PRD.md`
+9. `docs/03_ARCHITECTURE.md`
+10. `docs/04_DB_SCHEMA.md`
+11. `docs/05_API_RBAC_SPEC.md`
+12. `docs/06_RAG_INGESTION_SPEC.md`
+13. `docs/07_PROMPT_GUARDRAILS.md`
+14. `docs/08_SYNTHETIC_DATA_AND_TESTS.md`
+15. `docs/09_BUILD_ORDER.md`
+16. `docs/10_CURRENT_PROGRESS.md`
+17. `docs/11_PERSONALIZATION.md`
+18. `docs/12_TROUBLESHOOTING.md`
+19. `docs/13_FUNCTION_DEPENDENCY_TREE.md`
 
 ---
 
@@ -200,6 +206,16 @@ The project must refuse unauthorized access to another resident's private data.
 
 ---
 
+## Known limitations & production checklist
+
+- **`pub-18` ("construction debris") corpus gap:** Answers from the Act's construction-works provisions — grounded and cited, though the ingested PDFs do not address debris disposal specifically.
+- **Multilingual LLM quality:** Small local Ollama models (1B–3B) can be unreliable for Hindi/Marathi phrasing; use hosted OpenRouter / NVIDIA NIM (`run soc_agent api`) for multilingual output.
+- **Cloud RAM requirement:** Free-tier hosts need **≥ 1.5 GB RAM** because the local `bge-m3-int8` embedding model holds ~600 MB warm in memory (or swap to an embedding API for scale-to-zero containers).
+- **Google OAuth testing token expiry:** While the Google Cloud Auth app remains in **Testing** mode, refresh tokens expire after 7 days; re-run `python scripts/setup_google_calendar.py` if needed.
+- **Production hardening items:** Replace template `@demo*` resident emails with real member emails, wire Twilio/Fast2SMS credentials for live SMS, and migrate off the shared dev password placeholder (`ALLOW_DEV_PASSWORD_PLACEHOLDERS=false`).
+
+---
+
 ## Immediate next steps
 
 ### Recommended next implementation order
@@ -216,9 +232,10 @@ The project must refuse unauthorized access to another resident's private data.
 10. ✅ Ingest real corpus (Maharashtra Co-operative Societies Act, 1960 — 422 chunks across 13 documents)
 11. ✅ Switch to Excel-only runtime (`backend/app/workbook/`, `backend/app/statestore.py`, workbook normalization, migration script)
 12. ✅ Plug OpenAI-compatible LLMs behind `app/chat/composer.py` (OpenRouter → NVIDIA NIM fallback, Ollama `gemma-4-e2b-it:latest`, and `run soc_agent` launcher)
-13. ✅ Add greetings, strict off-topic guardrails, date-aware latest-meeting/document retrieval, and committee meeting workflow
-14. ⬜ Optional: admin document-upload UI in `demo-login.html` (API works)
-15. ⬜ Optional: deployment polish (update legacy `test_chat.py`/`test_notify.py` + 4 private eval expectations if keeping post-`fill_charges.py` workbook state; demo screenshots)
+13. ✅ Add greetings, strict off-topic guardrails, date-aware latest-meeting/document retrieval, and committee meeting workflow (with live Google Calendar + Google Meet creation)
+14. ✅ Consolidated user/validation guide into root `README.md` (removed redundant `USER.md` & `project_status.md`) and added `docs/13_FUNCTION_DEPENDENCY_TREE.md`
+15. ⬜ Optional: admin document-upload UI in `demo-login.html` (API works)
+16. ⬜ Optional: update 5 balance-fixture assertions in `test_chat.py`/`test_notify.py` + 4 private eval expectations for post-`fill_charges.py` workbook data, plus demo screenshots
 
 ---
 
@@ -227,7 +244,7 @@ The project must refuse unauthorized access to another resident's private data.
 If a coding agent starts from this repo now, the next action should be:
 
 ### First task
-The MVP is complete end-to-end (auth → RBAC → Excel workbook → JSON state store → official-PDF corpus → LLM-phrased public answers → granular private answers → notifications, 77 tests + 97 eval cases passing). Remaining work is deployment and demo polish.
+The MVP is complete end-to-end (auth → RBAC → Excel workbook → JSON state store → official-PDF corpus → LLM-phrased public answers → granular private answers → notifications → Google Calendar/Meet committee scheduling). Remaining work is optional deployment/production hardening and demo polish.
 
 ### Second task
 Optionally configure real notification providers (SMTP/Twilio in `backend/.env`) — the dev outbox already demonstrates the full flow.

@@ -1,4 +1,4 @@
-# Housing Society AI Assistant
+# 01_PROJECT_OVERVIEW.md — Housing Society AI Assistant
 
 A secure hybrid RAG project for answering housing society questions with a clear split between public document knowledge and private resident data.
 
@@ -43,7 +43,7 @@ These are enough to let a coding agent build the project with much less back-and
 
 ```text
 society_scope_ai/
-├── README / USER.md / ADMIN.md / DEPLOY.md / AGENTS.md
+├── README.md / ADMIN.md / DEPLOY.md / AGENTS.md
 ├── demo-login.html
 ├── fill_charges.py
 ├── soc_agent.py / run.bat / run.ps1

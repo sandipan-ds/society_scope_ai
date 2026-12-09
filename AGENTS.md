@@ -19,7 +19,7 @@ Before making any non-trivial change, review the repo documents in this order:
 1. `AGENTS.md`
 2. `00_INDEX.md`
 3. `coding-agent-workflow.md`
-4. `01_README.md`
+4. `01_PROJECT_OVERVIEW.md`
 5. `02_PRD.md`
 6. `03_ARCHITECTURE.md`
 7. `04_DB_SCHEMA.md`
