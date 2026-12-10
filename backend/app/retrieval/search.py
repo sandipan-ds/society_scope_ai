@@ -53,7 +53,7 @@ def search(query: str, top_k: int = DEFAULT_TOP_K) -> list[RetrievedChunk]:
     metas = result.get("metadatas", [[]])[0]
     dists = result.get("distances", [[]])[0]
 
-    for cid, text, meta, dist in zip(ids, docs, metas, dists):
+    for cid, text, meta, dist in zip(ids, docs, metas, dists, strict=False):
         chunks.append(
             RetrievedChunk(
                 chunk_id=cid,
@@ -111,7 +111,7 @@ def _chunks_for_document(document_id: int, max_chunks: int = 6) -> list[Retrieve
     docs = res.get("documents") or []
     metas = res.get("metadatas") or []
     rows = []
-    for cid, text, meta in zip(ids, docs, metas):
+    for cid, text, meta in zip(ids, docs, metas, strict=False):
         rows.append(
             (
                 int(meta.get("chunk_index", 0)),

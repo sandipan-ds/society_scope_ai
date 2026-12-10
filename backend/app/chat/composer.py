@@ -22,7 +22,7 @@ _STOPWORDS = {
     "of", "in", "on", "at", "to", "for", "and", "or", "any", "there",
     "this", "that", "it", "its", "be", "been", "can", "could", "tell",
     "who", "whom", "whose", "why", "which",
-    "about", "would", "should", "could", "their", "these", "those", "have",
+    "about", "would", "should", "their", "these", "those", "have",
     "has", "had", "being", "also", "just", "only", "even", "more", "most",
     "some", "such", "into", "than", "then", "them", "they", "with", "from",
     "while", "after", "before", "between", "under", "over", "again", "once",
@@ -31,7 +31,7 @@ _STOPWORDS = {
     "shall", "will", "done", "goes", "know", "lets", "let", "per", "via",
     "write", "written", "writing", "code",
     # question/function words that carry no domain signal
-    "until", "being", "defines", "define", "break", "breaks", "anything",
+    "until", "defines", "define", "break", "breaks", "anything",
     "something", "mention", "mentions", "like",
 }
 
@@ -233,7 +233,7 @@ def _extract_relevant_sentences(
     import math
 
     doc_freq: dict[str, int] = {}
-    for i, chunk in enumerate(chunks):
+    for _i, chunk in enumerate(chunks):
         words = _keywords(chunk.text)
         roots = {_root(w) for w in words}
         for qw in q_words:

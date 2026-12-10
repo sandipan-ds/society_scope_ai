@@ -41,9 +41,6 @@ def process_job(job: StateIngestionJob) -> StateIngestionJob:
         if not chunks:
             raise ExtractionError("No chunks produced from document")
 
-        # Re-ingestion safety: replace any existing chunks for this document.
-        vector_store.delete_document_chunks(doc.id)
-
         chunk_ids = [f"doc{doc.id}_chunk{i}" for i in range(len(chunks))]
         metadatas = [
             {
@@ -58,6 +55,8 @@ def process_job(job: StateIngestionJob) -> StateIngestionJob:
             }
             for i in range(len(chunks))
         ]
+        # Re-ingestion safety: extract & chunk completely before replacing prior chunks.
+        vector_store.delete_document_chunks(doc.id)
         vector_store.add_chunks(chunk_ids, chunks, metadatas)
 
         job.status = "completed"

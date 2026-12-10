@@ -9,9 +9,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "backend"))
 sys.path.insert(0, str(REPO_ROOT))
 
-import soc_agent
-from app.chat import llm
-from app.config.settings import get_settings
+import soc_agent  # noqa: E402
+from app.chat import llm  # noqa: E402
+from app.config.settings import get_settings  # noqa: E402
 
 
 def _fake_settings(**overrides):

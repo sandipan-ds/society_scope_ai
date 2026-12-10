@@ -13,6 +13,19 @@ This document maps the **top-down hierarchical function dependencies** of **Soci
 
 ---
 
+## 0. App Boot, Middleware & System Endpoints (`backend/app/main.py`)
+
+```text
+uvicorn app.main:app
+  ├──→ _lifespan() → validate_runtime_security()  (backend/app/config/settings.py)  [blocks dev defaults in prod/staging]
+  ├──→ request_context_and_logging()  (backend/app/main.py)  [attaches X-Request-ID, logs JSON telemetry]
+  ├──→ health()  (GET /health) → get_settings()
+  ├──→ health_data()  (GET /health/data) → get_settings().members_data_path + app_state_path  [sanitized 503 on error]
+  └──→ readiness()  (GET /ready) → members_data_path + bge-m3-int8 check + count_chunks() (vector_store.py)
+```
+
+---
+
 ## 1. Auth & Request-Time RBAC Dependency Tree
 
 Every protected endpoint (`/auth/me`, `/me/*`, `/admin/*`, and optionally `/chat/query`) resolves the caller **before** route logic runs.
@@ -21,9 +34,11 @@ Every protected endpoint (`/auth/me`, `/me/*`, `/admin/*`, and optionally `/chat
 ```text
 get_current_user() / get_optional_user() / require_role()  (backend/app/auth/dependencies.py)
         ↓
+_load_verified_user()  (backend/app/auth/dependencies.py)  [never downgrades invalid Bearer token]
+        ↓
 get_subject_and_roles()  (backend/app/auth/jwt.py)
         ↓
-decode_access_token()  (backend/app/auth/jwt.py)  [leaf: PyJWT + get_settings() (backend/app/config/settings.py)]
+decode_access_token()  (backend/app/auth/jwt.py)  [leaf: PyJWT + iss/aud + get_settings()]
         ↓
 _resolve_user()  (backend/app/auth/dependencies.py)
         ↓
@@ -40,7 +55,7 @@ login()  (backend/app/auth/routes.py)
   │         ├──→ _truncate()  (backend/app/auth/passwords.py)
   │         └──→ get_settings()  (backend/app/config/settings.py)  [leaf]
   ├──→ _roles_for()  (backend/app/auth/routes.py)
-  ├──→ create_access_token()  (backend/app/auth/jwt.py)  [leaf: PyJWT]
+  ├──→ create_access_token()  (backend/app/auth/jwt.py)  [leaf: PyJWT + iss/aud + get_settings()]
   └──→ add_audit_log()  (backend/app/statestore.py)  [leaf: data/app_state/audit_logs.json]
 
 me()  (backend/app/auth/routes.py)
@@ -125,6 +140,7 @@ handle_query()  (backend/app/chat/orchestrator.py)
                             └──→ _compose_public_llm()  (backend/app/chat/composer.py)
                                       ↓
                                  chat_completion_chain()  (backend/app/chat/llm.py)
+                                      ├──→ _assert_public_safe()  (backend/app/chat/llm.py)  [blocks canary/secret/private-ledger leaks]
                                       ├──→ _chain_steps() → _openrouter_steps() / _nim_steps()  (llm.py)
                                       └──→ get_settings()  (config/settings.py)  [leaf: httpx OpenRouter/NIM/Ollama]
 ```
@@ -214,6 +230,7 @@ Used by `/admin/documents/*` endpoints and offline ingestion CLI scripts.
 ### Admin Document Routes
 ```text
 upload_document()  (backend/app/api/admin_routes.py)
+  ├──→ get_settings()  (config/settings.py)  [size cap, %PDF- / NUL-byte validation, SHA-256]
   ├──→ create_document() / update_document()  (backend/app/statestore.py)  [leaf: documents.json + data/uploads/]
   ├──→ create_ingestion_job()  (backend/app/statestore.py)  [leaf: ingestion_jobs.json]
   └──→ add_audit_log()  (backend/app/statestore.py)  [leaf]
@@ -227,7 +244,7 @@ trigger_ingestion()  (backend/app/api/admin_routes.py)
   │                   ├──→ extract_text() → _extract_pdf() / _extract_text_file()  (ingestion/extractor.py)
   │                   ├──→ clean_text()  (ingestion/extractor.py)
   │                   ├──→ chunk_text() → _split_sections() / _pack_section() → _split_long_paragraph() / _overlap_tail()  (ingestion/chunker.py)
-  │                   ├──→ delete_document_chunks()  (retrieval/vector_store.py)
+  │                   ├──→ delete_document_chunks()  (retrieval/vector_store.py)  [runs only after extract+chunk succeed]
   │                   └──→ add_chunks() → _get_collection() → OnnxSentenceEF.__call__()  (vector_store.py → onnx_ef.py)  [leaf: ChromaDB]
   └──→ add_audit_log()  (backend/app/statestore.py)  [leaf]
 
@@ -307,11 +324,17 @@ main()  (scripts/setup_google_calendar.py) [one-time PKCE Google OAuth setup]
   ├──→ _pkce_pair()  (scripts/setup_google_calendar.py)
   └──→ CallbackHandler.do_GET()            [writes data/app_state/google_calendar_token.json]
 
-main()  (scripts/run_eval.py)              [end-to-end accuracy & refusal benchmark]
+main()  (scripts/run_eval.py)              [end-to-end accuracy, latency & scorecard benchmark]
         ↓
-run_case() → token_for()                   [calls live HTTP /auth/login & /chat/query]
+run_case() → token_for() → _write_reports() [calls live HTTP /auth/login & /chat/query]
 
-main()  (scripts/download_model.py)        [fetches bge-m3-int8 ONNX + tokenizer to data/models/]
+main()  (scripts/download_model.py)        [fetches & SHA-256 verifies bge-m3-int8 ONNX + tokenizer to data/models/]
+  └──→ _sha256()  (scripts/download_model.py)
+
+pytest session fixture  (backend/tests/conftest.py)
+  ├──→ _seed_isolated_state() / _seed_isolated_workbook()  [temp copies; never mutates live workbook/outbox/meetings]
+  └──→ _cleanup_temp_test_env()
+
 main()  (scripts/normalize_workbook.py)    [normalizes workbook headers/sheets]
 main()  (scripts/fix_maintenance_base.py)  [updates maintenance base formulas]
 main()  (scripts/add_demo_fines.py)        [populates synthetic demo fines]
@@ -324,11 +347,11 @@ main()  (scripts/generate_sample_docs.py)  [generates sample society PDFs]
 
 | Leaf Module | Key Functions | Everything Above That Depends On It |
 |---|---|---|
-| `backend/app/config/settings.py` | `get_settings()`, `*_path` properties | Virtually **every** backend module (`auth`, `workbook`, `statestore`, `retrieval`, `ingestion`, `llm`, `notify`, `scripts/`) |
+| `backend/app/config/settings.py` | `get_settings()`, `validate_runtime_security()`, `*_path` properties | Virtually **every** backend module (`auth`, `workbook`, `statestore`, `retrieval`, `ingestion`, `llm`, `notify`, `main.py`, `scripts/`) |
 | `backend/app/workbook/store.py` | `get_residents()`, `get_resident_by_flat()`, `get_dues()`, `get_payments()`, `get_fines()`, `get_user_by_email()` | Auth (`dependencies.py`, `routes.py`), `/me/*`, private/hybrid chat (`private_context.py`), reminders (`reminders.py`), meeting requests (`meetings.py`) |
 | `backend/app/statestore.py` | `add_audit_log()`, `*_document()`, `*_ingestion_job()`, `*_meeting_request()`, `*_user()` | Every route & orchestrator audit log, admin upload/ingest, RAG latest-doc lookup, meeting workflows |
 | `backend/app/retrieval/vector_store.py` & `onnx_ef.py` | `_get_collection()`, `add_chunks()`, `delete_document_chunks()`, `OnnxSentenceEF` | Public & hybrid chat (`search.py`), admin delete/ingest (`pipeline.py`, `admin_routes.py`), ingestion/eval scripts |
-| `backend/app/chat/llm.py` | `is_configured()`, `chat_completion_chain()` | Only `compose_public()` / `_compose_public_llm()` in `backend/app/chat/composer.py` (never touches private ledger formatting) |
+| `backend/app/chat/llm.py` | `is_configured()`, `_assert_public_safe()`, `chat_completion_chain()` | Only `compose_public()` / `_compose_public_llm()` in `backend/app/chat/composer.py` (blocks secret/canary/private-ledger leaks) |
 | `backend/app/notify/calendar.py` | `parse_slot()`, `validate_office_hours()`, `check_availability()`, `create_calendar_meeting()` | Both resident chat/UI meeting submissions (`submit_meeting_request()`) and admin confirmations (`accept_meeting_request()`) |
 | `backend/app/notify/service.py` | `send_email()`, `send_sms()` | Private chat email/SMS requests (`_answer_notify()`), monthly reminders (`reminders.py`), committee meeting emails (`meetings.py`) |
 
@@ -346,3 +369,8 @@ main()  (scripts/generate_sample_docs.py)  [generates sample society PDFs]
 | Document upload succeeds but isn't searchable | `upload_document()` / `trigger_ingestion()` | `process_job()` (`ingestion/pipeline.py`), `extract_text()` (`ingestion/extractor.py`), `add_chunks()` (`retrieval/vector_store.py`) |
 | Meeting rejected with slot/office-hours error, or missing Google Meet link | `create_my_meeting()` / `accept_committee_meeting()` | `parse_slot()`, `validate_office_hours()`, `check_availability()`, `create_calendar_meeting()` (`notify/calendar.py`), `submit_meeting_request()` / `accept_meeting_request()` (`notify/meetings.py`) |
 | Email/SMS summary didn't send (or only went to outbox) | `_answer_notify()` / `send_due_reminders()` | `send_email()` / `send_sms()` (`notify/service.py`), SMTP env vars in `.env`, `data/app_state/outbox.jsonl` |
+| App fails startup in `prod`/`staging` | `_lifespan()` (`main.py`) | `validate_runtime_security()` (`config/settings.py`): check `ALLOW_DEV_PASSWORD_PLACEHOLDERS` and `JWT_SECRET_KEY` |
+| `401` on `/chat/query` when testing anonymously | `chat_query()` (`chat_routes.py`) | `_load_verified_user()` / `get_optional_user()` (`auth/dependencies.py`): stale/invalid Bearer header returns `401` instead of falling back |
+| `413` / `422` on admin upload | `upload_document()` (`admin_routes.py`) | File exceeds `max_upload_bytes` (10 MiB), lacks `%PDF-` signature, or has NUL bytes |
+| Public LLM answer falls back unexpectedly | `compose_public()` (`chat/composer.py`) | `_assert_public_safe()` (`chat/llm.py`) blocked canary/secret/private-ledger string or provider failed |
+| Model download/check fails | `main()` (`scripts/download_model.py`) | `_sha256()` detected corrupt/mismatched `model_int8.onnx` or `tokenizer.json` |

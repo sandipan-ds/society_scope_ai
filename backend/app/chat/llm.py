@@ -10,9 +10,36 @@ With provider=ollama, only the local Ollama endpoint is used.
 """
 from __future__ import annotations
 
+import logging
+import re
+
 import httpx
 
 from app.config.settings import get_settings
+
+logger = logging.getLogger(__name__)
+
+# Outbound guard against accidental private-ledger, credential, or canary leaks.
+_UNSAFE_OUTBOUND_PATTERNS = [
+    re.compile(r"__PII_CANARY__"),
+    re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}"),
+    re.compile(r"\b(?:sk-or-v1-|nvapi-)[A-Za-z0-9_-]{12,}"),
+    re.compile(r"DEV_PASSWORD_HASH:"),
+    re.compile(r"\bResident of flat\s+\d+\b", re.IGNORECASE),
+    re.compile(r"\bOutstanding maintenance:\s*Rs", re.IGNORECASE),
+    re.compile(r"\bUnpaid fines:\s*Rs", re.IGNORECASE),
+]
+
+
+class UnsafeOutboundPayloadError(ValueError):
+    """Raised before network dispatch when an LLM payload contains private/secret markers."""
+
+
+def _assert_public_safe(messages: list[dict[str, str]]) -> None:
+    combined = "\n".join(str(m.get("content", "")) for m in messages)
+    for pattern in _UNSAFE_OUTBOUND_PATTERNS:
+        if pattern.search(combined):
+            raise UnsafeOutboundPayloadError(f"Blocked unsafe outbound LLM payload ({pattern.pattern})")
 
 
 def _openrouter_steps(s) -> list[tuple[str, str, dict]]:
@@ -102,6 +129,12 @@ def chat_completion_chain(
     """
     s = get_settings()
     if not s.llm_enabled:
+        return None, None
+
+    try:
+        _assert_public_safe(messages)
+    except UnsafeOutboundPayloadError as exc:
+        logger.warning("%s", exc)
         return None, None
 
     for url, model, headers in _chain_steps(s):

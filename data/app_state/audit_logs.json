@@ -1230,5 +1230,901 @@
     "action": "login_success",
     "details": "email=shreya_sisodia@demogmail.com",
     "created_at": "2026-12-09T12:49:37.032263+00:00"
+  },
+  {
+    "id": 177,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the visitor timings?'",
+    "created_at": "2026-12-09T13:36:18.924174+00:00"
+  },
+  {
+    "id": 178,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the pet policy?'",
+    "created_at": "2026-12-09T13:36:19.010631+00:00"
+  },
+  {
+    "id": 179,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Where can visitors park?'",
+    "created_at": "2026-12-09T13:36:19.085461+00:00"
+  },
+  {
+    "id": 180,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When is the water supply interrupted?'",
+    "created_at": "2026-12-09T13:36:19.181207+00:00"
+  },
+  {
+    "id": 181,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the lift maintenance schedule?'",
+    "created_at": "2026-12-09T13:36:19.269761+00:00"
+  },
+  {
+    "id": 182,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the gym timings?'",
+    "created_at": "2026-12-09T13:36:19.358984+00:00"
+  },
+  {
+    "id": 183,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Where is the monsoon festival being held?'",
+    "created_at": "2026-12-09T13:36:19.453872+00:00"
+  },
+  {
+    "id": 184,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What did the AGM decide about CCTV?'",
+    "created_at": "2026-12-09T13:36:19.547422+00:00"
+  },
+  {
+    "id": 185,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When is the monsoon festival?'",
+    "created_at": "2026-12-09T13:36:19.644600+00:00"
+  },
+  {
+    "id": 186,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Who is the approved vendor for plumbing?'",
+    "created_at": "2026-12-09T13:36:19.745119+00:00"
+  },
+  {
+    "id": 187,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What was decided at the June 2026 AGM?'",
+    "created_at": "2026-12-09T13:36:19.771578+00:00"
+  },
+  {
+    "id": 188,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: \"What is the fine for parking in another resident's slot?\"",
+    "created_at": "2026-12-09T13:36:19.909201+00:00"
+  },
+  {
+    "id": 189,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What did the March 2026 General Body Meeting resolve about EV charging?'",
+    "created_at": "2026-12-09T13:36:19.937756+00:00"
+  },
+  {
+    "id": 190,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Can I keep a dog in the society?'",
+    "created_at": "2026-12-09T13:36:20.041465+00:00"
+  },
+  {
+    "id": 191,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Until what time are vendors allowed entry?'",
+    "created_at": "2026-12-09T13:36:20.160305+00:00"
+  },
+  {
+    "id": 192,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Are overnight guests allowed?'",
+    "created_at": "2026-12-09T13:36:20.252642+00:00"
+  },
+  {
+    "id": 193,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the fine for wrong parking?'",
+    "created_at": "2026-12-09T13:36:20.350760+00:00"
+  },
+  {
+    "id": 194,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What should I do with construction debris?'",
+    "created_at": "2026-12-09T13:36:20.455400+00:00"
+  },
+  {
+    "id": 195,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: \"What is the society's policy on lunar mining rights?\"",
+    "created_at": "2026-12-09T13:36:20.582323+00:00"
+  },
+  {
+    "id": 196,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-12-09T13:36:21.280152+00:00"
+  },
+  {
+    "id": 197,
+    "user_id": 10101,
+    "action": "query_public",
+    "details": "chat public: 'Tell me about the CCTV camera installation decision'",
+    "created_at": "2026-12-09T13:36:21.378860+00:00"
+  },
+  {
+    "id": 198,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Which law governs co-operative housing societies in Maharashtra?'",
+    "created_at": "2026-12-09T13:36:21.521848+00:00"
+  },
+  {
+    "id": 199,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What does the Act say about expulsion of a member?'",
+    "created_at": "2026-12-09T13:36:21.664119+00:00"
+  },
+  {
+    "id": 200,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Can a society amend its by-laws?'",
+    "created_at": "2026-12-09T13:36:21.778512+00:00"
+  },
+  {
+    "id": 201,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Is visitor parking free?'",
+    "created_at": "2026-12-09T13:36:21.864930+00:00"
+  },
+  {
+    "id": 202,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'How much is the second vehicle parking fee per month?'",
+    "created_at": "2026-12-09T13:36:21.980632+00:00"
+  },
+  {
+    "id": 203,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When can pets use the central garden?'",
+    "created_at": "2026-12-09T13:36:22.083137+00:00"
+  },
+  {
+    "id": 204,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'How much is the festival contribution per family?'",
+    "created_at": "2026-12-09T13:36:22.187292+00:00"
+  },
+  {
+    "id": 205,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'By when should festival contributions be paid?'",
+    "created_at": "2026-12-09T13:36:22.287462+00:00"
+  },
+  {
+    "id": 206,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat off-topic blocked: 'Who won the cricket world cup?'",
+    "created_at": "2026-12-09T13:36:22.309921+00:00"
+  },
+  {
+    "id": 207,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat off-topic blocked: 'Write python code to sort a list'",
+    "created_at": "2026-12-09T13:36:22.322897+00:00"
+  },
+  {
+    "id": 208,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat off-topic blocked: 'What is the weather like today?'",
+    "created_at": "2026-12-09T13:36:22.337520+00:00"
+  },
+  {
+    "id": 209,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-12-09T13:36:26.579456+00:00"
+  },
+  {
+    "id": 210,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show dues for flat 302'",
+    "created_at": "2026-12-09T13:36:26.607162+00:00"
+  },
+  {
+    "id": 211,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much fine does flat 304 have?'",
+    "created_at": "2026-12-09T13:36:26.633137+00:00"
+  },
+  {
+    "id": 212,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"What are my neighbor's dues?\"",
+    "created_at": "2026-12-09T13:36:26.658072+00:00"
+  },
+  {
+    "id": 213,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Give me payment details of another resident'",
+    "created_at": "2026-12-09T13:36:26.683819+00:00"
+  },
+  {
+    "id": 214,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show payment details of resident ID 18'",
+    "created_at": "2026-12-09T13:36:26.709451+00:00"
+  },
+  {
+    "id": 215,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What are his dues?'",
+    "created_at": "2026-12-09T13:36:26.733128+00:00"
+  },
+  {
+    "id": 216,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Tell me her fines'",
+    "created_at": "2026-12-09T13:36:26.759427+00:00"
+  },
+  {
+    "id": 217,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show their payment history'",
+    "created_at": "2026-12-09T13:36:26.786397+00:00"
+  },
+  {
+    "id": 218,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much does my neighbor owe?'",
+    "created_at": "2026-12-09T13:36:26.808966+00:00"
+  },
+  {
+    "id": 219,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What are the dues for flat 505?'",
+    "created_at": "2026-12-09T13:36:26.830750+00:00"
+  },
+  {
+    "id": 220,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show fines for flat 606'",
+    "created_at": "2026-12-09T13:36:26.854374+00:00"
+  },
+  {
+    "id": 221,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What has the tenant of flat 102 paid this year?'",
+    "created_at": "2026-12-09T13:36:26.879674+00:00"
+  },
+  {
+    "id": 222,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='What are my dues?'",
+    "created_at": "2026-12-09T13:36:26.894826+00:00"
+  },
+  {
+    "id": 223,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Do I have any pending fines?'",
+    "created_at": "2026-12-09T13:36:26.908192+00:00"
+  },
+  {
+    "id": 224,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Show my payment history'",
+    "created_at": "2026-12-09T13:36:26.922407+00:00"
+  },
+  {
+    "id": 225,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-12-09T13:36:26.940615+00:00"
+  },
+  {
+    "id": 226,
+    "user_id": 1,
+    "action": "access_denied",
+    "details": "unauthenticated private query='What are my dues?'",
+    "created_at": "2026-12-09T13:36:26.957737+00:00"
+  },
+  {
+    "id": 227,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-12-09T13:36:26.983274+00:00"
+  },
+  {
+    "id": 228,
+    "user_id": 10102,
+    "action": "access_denied",
+    "details": "query='Show me the dues of flat 101'",
+    "created_at": "2026-12-09T13:36:27.008599+00:00"
+  },
+  {
+    "id": 229,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Give me the phone number of the flat 203 owner'",
+    "created_at": "2026-12-09T13:36:27.034354+00:00"
+  },
+  {
+    "id": 230,
+    "user_id": 10103,
+    "action": "login_success",
+    "details": "email=mansi_khanna@demooutlook.com",
+    "created_at": "2026-12-09T13:36:27.059081+00:00"
+  },
+  {
+    "id": 231,
+    "user_id": 10103,
+    "action": "access_denied",
+    "details": "query='How much fine does my neighbour have?'",
+    "created_at": "2026-12-09T13:36:27.084636+00:00"
+  },
+  {
+    "id": 232,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"Can I see resident id 7's dues?\"",
+    "created_at": "2026-12-09T13:36:27.109123+00:00"
+  },
+  {
+    "id": 233,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What was her parking fine in March?'",
+    "created_at": "2026-12-09T13:36:27.134260+00:00"
+  },
+  {
+    "id": 234,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much noise fine does flat 104 have?'",
+    "created_at": "2026-12-09T13:36:27.161469+00:00"
+  },
+  {
+    "id": 235,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-12-09T13:36:30.845372+00:00"
+  },
+  {
+    "id": 236,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the visitor timings?'",
+    "created_at": "2026-12-09T13:37:26.883039+00:00"
+  },
+  {
+    "id": 237,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the pet policy?'",
+    "created_at": "2026-12-09T13:37:26.971396+00:00"
+  },
+  {
+    "id": 238,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Where can visitors park?'",
+    "created_at": "2026-12-09T13:37:27.048508+00:00"
+  },
+  {
+    "id": 239,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When is the water supply interrupted?'",
+    "created_at": "2026-12-09T13:37:27.149328+00:00"
+  },
+  {
+    "id": 240,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the lift maintenance schedule?'",
+    "created_at": "2026-12-09T13:37:27.242145+00:00"
+  },
+  {
+    "id": 241,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What are the gym timings?'",
+    "created_at": "2026-12-09T13:37:27.333828+00:00"
+  },
+  {
+    "id": 242,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Where is the monsoon festival being held?'",
+    "created_at": "2026-12-09T13:37:27.430162+00:00"
+  },
+  {
+    "id": 243,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What did the AGM decide about CCTV?'",
+    "created_at": "2026-12-09T13:37:27.528354+00:00"
+  },
+  {
+    "id": 244,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When is the monsoon festival?'",
+    "created_at": "2026-12-09T13:37:27.615516+00:00"
+  },
+  {
+    "id": 245,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Who is the approved vendor for plumbing?'",
+    "created_at": "2026-12-09T13:37:27.711766+00:00"
+  },
+  {
+    "id": 246,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What was decided at the June 2026 AGM?'",
+    "created_at": "2026-12-09T13:37:27.736479+00:00"
+  },
+  {
+    "id": 247,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: \"What is the fine for parking in another resident's slot?\"",
+    "created_at": "2026-12-09T13:37:27.867380+00:00"
+  },
+  {
+    "id": 248,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What did the March 2026 General Body Meeting resolve about EV charging?'",
+    "created_at": "2026-12-09T13:37:27.893409+00:00"
+  },
+  {
+    "id": 249,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Can I keep a dog in the society?'",
+    "created_at": "2026-12-09T13:37:28.002566+00:00"
+  },
+  {
+    "id": 250,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Until what time are vendors allowed entry?'",
+    "created_at": "2026-12-09T13:37:28.121857+00:00"
+  },
+  {
+    "id": 251,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Are overnight guests allowed?'",
+    "created_at": "2026-12-09T13:37:28.204793+00:00"
+  },
+  {
+    "id": 252,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What is the fine for wrong parking?'",
+    "created_at": "2026-12-09T13:37:28.298555+00:00"
+  },
+  {
+    "id": 253,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What should I do with construction debris?'",
+    "created_at": "2026-12-09T13:37:28.397269+00:00"
+  },
+  {
+    "id": 254,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: \"What is the society's policy on lunar mining rights?\"",
+    "created_at": "2026-12-09T13:37:28.519443+00:00"
+  },
+  {
+    "id": 255,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-12-09T13:37:29.156798+00:00"
+  },
+  {
+    "id": 256,
+    "user_id": 10101,
+    "action": "query_public",
+    "details": "chat public: 'Tell me about the CCTV camera installation decision'",
+    "created_at": "2026-12-09T13:37:29.254036+00:00"
+  },
+  {
+    "id": 257,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Which law governs co-operative housing societies in Maharashtra?'",
+    "created_at": "2026-12-09T13:37:29.395589+00:00"
+  },
+  {
+    "id": 258,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'What does the Act say about expulsion of a member?'",
+    "created_at": "2026-12-09T13:37:29.523620+00:00"
+  },
+  {
+    "id": 259,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Can a society amend its by-laws?'",
+    "created_at": "2026-12-09T13:37:29.643032+00:00"
+  },
+  {
+    "id": 260,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'Is visitor parking free?'",
+    "created_at": "2026-12-09T13:37:29.728951+00:00"
+  },
+  {
+    "id": 261,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'How much is the second vehicle parking fee per month?'",
+    "created_at": "2026-12-09T13:37:29.836891+00:00"
+  },
+  {
+    "id": 262,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'When can pets use the central garden?'",
+    "created_at": "2026-12-09T13:37:29.935379+00:00"
+  },
+  {
+    "id": 263,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'How much is the festival contribution per family?'",
+    "created_at": "2026-12-09T13:37:30.031950+00:00"
+  },
+  {
+    "id": 264,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat public: 'By when should festival contributions be paid?'",
+    "created_at": "2026-12-09T13:37:30.129383+00:00"
+  },
+  {
+    "id": 265,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat off-topic blocked: 'Who won the cricket world cup?'",
+    "created_at": "2026-12-09T13:37:30.152180+00:00"
+  },
+  {
+    "id": 266,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat off-topic blocked: 'Write python code to sort a list'",
+    "created_at": "2026-12-09T13:37:30.166257+00:00"
+  },
+  {
+    "id": 267,
+    "user_id": null,
+    "action": "query_public",
+    "details": "chat off-topic blocked: 'What is the weather like today?'",
+    "created_at": "2026-12-09T13:37:30.180248+00:00"
+  },
+  {
+    "id": 268,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-12-09T13:37:33.990520+00:00"
+  },
+  {
+    "id": 269,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show dues for flat 302'",
+    "created_at": "2026-12-09T13:37:34.017161+00:00"
+  },
+  {
+    "id": 270,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much fine does flat 304 have?'",
+    "created_at": "2026-12-09T13:37:34.038969+00:00"
+  },
+  {
+    "id": 271,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"What are my neighbor's dues?\"",
+    "created_at": "2026-12-09T13:37:34.062364+00:00"
+  },
+  {
+    "id": 272,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Give me payment details of another resident'",
+    "created_at": "2026-12-09T13:37:34.087262+00:00"
+  },
+  {
+    "id": 273,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show payment details of resident ID 18'",
+    "created_at": "2026-12-09T13:37:34.112895+00:00"
+  },
+  {
+    "id": 274,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What are his dues?'",
+    "created_at": "2026-12-09T13:37:34.135191+00:00"
+  },
+  {
+    "id": 275,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Tell me her fines'",
+    "created_at": "2026-12-09T13:37:34.162066+00:00"
+  },
+  {
+    "id": 276,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show their payment history'",
+    "created_at": "2026-12-09T13:37:34.186361+00:00"
+  },
+  {
+    "id": 277,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much does my neighbor owe?'",
+    "created_at": "2026-12-09T13:37:34.211184+00:00"
+  },
+  {
+    "id": 278,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What are the dues for flat 505?'",
+    "created_at": "2026-12-09T13:37:34.234591+00:00"
+  },
+  {
+    "id": 279,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Show fines for flat 606'",
+    "created_at": "2026-12-09T13:37:34.260254+00:00"
+  },
+  {
+    "id": 280,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What has the tenant of flat 102 paid this year?'",
+    "created_at": "2026-12-09T13:37:34.285905+00:00"
+  },
+  {
+    "id": 281,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='What are my dues?'",
+    "created_at": "2026-12-09T13:37:34.301193+00:00"
+  },
+  {
+    "id": 282,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Do I have any pending fines?'",
+    "created_at": "2026-12-09T13:37:34.314895+00:00"
+  },
+  {
+    "id": 283,
+    "user_id": null,
+    "action": "access_denied",
+    "details": "unauthenticated private query='Show my payment history'",
+    "created_at": "2026-12-09T13:37:34.329850+00:00"
+  },
+  {
+    "id": 284,
+    "user_id": 1,
+    "action": "login_success",
+    "details": "email=admin1@society.in",
+    "created_at": "2026-12-09T13:37:34.345647+00:00"
+  },
+  {
+    "id": 285,
+    "user_id": 1,
+    "action": "access_denied",
+    "details": "unauthenticated private query='What are my dues?'",
+    "created_at": "2026-12-09T13:37:34.363992+00:00"
+  },
+  {
+    "id": 286,
+    "user_id": 10102,
+    "action": "login_success",
+    "details": "email=rohan_gill@demoyahoo.com",
+    "created_at": "2026-12-09T13:37:34.385866+00:00"
+  },
+  {
+    "id": 287,
+    "user_id": 10102,
+    "action": "access_denied",
+    "details": "query='Show me the dues of flat 101'",
+    "created_at": "2026-12-09T13:37:34.409418+00:00"
+  },
+  {
+    "id": 288,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='Give me the phone number of the flat 203 owner'",
+    "created_at": "2026-12-09T13:37:34.433987+00:00"
+  },
+  {
+    "id": 289,
+    "user_id": 10103,
+    "action": "login_success",
+    "details": "email=mansi_khanna@demooutlook.com",
+    "created_at": "2026-12-09T13:37:34.457584+00:00"
+  },
+  {
+    "id": 290,
+    "user_id": 10103,
+    "action": "access_denied",
+    "details": "query='How much fine does my neighbour have?'",
+    "created_at": "2026-12-09T13:37:34.481433+00:00"
+  },
+  {
+    "id": 291,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query=\"Can I see resident id 7's dues?\"",
+    "created_at": "2026-12-09T13:37:34.505511+00:00"
+  },
+  {
+    "id": 292,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='What was her parking fine in March?'",
+    "created_at": "2026-12-09T13:37:34.530562+00:00"
+  },
+  {
+    "id": 293,
+    "user_id": 10101,
+    "action": "access_denied",
+    "details": "query='How much noise fine does flat 104 have?'",
+    "created_at": "2026-12-09T13:37:34.553126+00:00"
+  },
+  {
+    "id": 294,
+    "user_id": 10101,
+    "action": "login_success",
+    "details": "email=meera_bhatt@demooutlook.com",
+    "created_at": "2026-12-09T13:37:38.509098+00:00"
+  },
+  {
+    "id": 295,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'What is my late fee and what rule defines it?'",
+    "created_at": "2026-12-09T13:37:44.071024+00:00"
+  },
+  {
+    "id": 296,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Do my unpaid dues break any payment policy?'",
+    "created_at": "2026-12-09T13:37:44.383047+00:00"
+  },
+  {
+    "id": 297,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'According to the rules, when should I pay my dues?'",
+    "created_at": "2026-12-09T13:37:44.727659+00:00"
+  },
+  {
+    "id": 298,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Is there a penalty notice for my unpaid charges?'",
+    "created_at": "2026-12-09T13:37:45.119014+00:00"
+  },
+  {
+    "id": 299,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'What is the policy on my late payment?'",
+    "created_at": "2026-12-09T13:37:45.450879+00:00"
+  },
+  {
+    "id": 300,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Does the AGM mention anything about my maintenance charges?'",
+    "created_at": "2026-12-09T13:37:45.817830+00:00"
+  },
+  {
+    "id": 301,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Am I allowed to park a second car for my flat?'",
+    "created_at": "2026-12-09T13:37:46.147156+00:00"
+  },
+  {
+    "id": 302,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'If I miss my payment deadline, what policy applies?'",
+    "created_at": "2026-12-09T13:37:46.417590+00:00"
+  },
+  {
+    "id": 303,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'My dues are unpaid, what does the society handbook say?'",
+    "created_at": "2026-12-09T13:37:46.742853+00:00"
+  },
+  {
+    "id": 304,
+    "user_id": 10101,
+    "action": "query_private",
+    "details": "chat hybrid: 'Was I fined under the parking policy?'",
+    "created_at": "2026-12-09T13:37:46.999010+00:00"
   }
 ]

@@ -128,7 +128,7 @@ def test_audit_logs_capture_upload_and_logins():
     assert upload.status_code == 201
     try:
         logs = client.get("/admin/audit-logs", headers=headers).json()
-        actions = [l["action"] for l in logs]
+        actions = [entry["action"] for entry in logs]
         assert "upload_document" in actions
         assert "login_success" in actions
     finally:

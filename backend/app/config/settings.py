@@ -28,6 +28,18 @@ class Settings(BaseSettings):
     jwt_access_token_expire_minutes: int = Field(default=60)
 
     allow_dev_password_placeholders: bool = Field(default=True)
+    jwt_issuer: str = Field(default="society-scope-ai")
+    jwt_audience: str = Field(default="society-scope-api")
+    cors_allowed_origins: list[str] = Field(
+        default=[
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+            "null",
+        ]
+    )
+    max_upload_bytes: int = Field(default=10 * 1024 * 1024)
 
     upload_dir: str = Field(default="data/uploads")
     chroma_dir: str = Field(default="data/chroma")
@@ -143,3 +155,14 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def validate_runtime_security(settings: Settings | None = None) -> None:
+    """Fail fast in staging/prod if insecure development defaults remain active."""
+    s = settings or get_settings()
+    if s.app_env.strip().lower() not in ("prod", "production", "staging"):
+        return
+    if s.allow_dev_password_placeholders:
+        raise RuntimeError("allow_dev_password_placeholders must be false outside local/test.")
+    if s.jwt_secret_key == "change-me-in-prod" or len(s.jwt_secret_key) < 32:
+        raise RuntimeError("jwt_secret_key must be rotated to a >=32-char secret outside local/test.")

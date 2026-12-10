@@ -277,5 +277,5 @@ def test_refusals_create_audit_entries():
 
     admin_token = _login("admin1@society.in")
     logs = client.get("/admin/audit-logs", headers=_auth(admin_token)).json()
-    denials = [l for l in logs if l["action"] == "access_denied"]
+    denials = [entry for entry in logs if entry["action"] == "access_denied"]
     assert len(denials) >= 1

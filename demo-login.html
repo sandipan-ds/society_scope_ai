@@ -422,7 +422,9 @@
   </div>
 
   <script>
-    const API = "http://localhost:8000";
+    const API = (window.location.protocol.startsWith("http") && window.location.port !== "3000")
+      ? window.location.origin
+      : "http://localhost:8000";
     const sessionId = "demo-" + Math.random().toString(36).slice(2, 10);
     let token = null;
     let currentEmail = null;

@@ -481,4 +481,20 @@ After running `fill_charges.py` (marking `Aug-26`–`Dec-26` `Paid` for all flat
 
 ### Assessment
 
-Not a code bug—the workbook data changed as intended by `fill_charges.py`. Keep in mind when running `pytest` or `scripts/run_eval.py --category private` against a post-`fill_charges.py` workbook that those legacy balance expectations (`test_chat.py`, `test_notify.py`, `prv-08`, `prv-29`–`prv-31`) mirror the pre-filled template state unless updated.
+Not a code bug—the workbook data changed as intended by `fill_charges.py`. Keep in mind when running `scripts/run_eval.py --category private` directly against a post-`fill_charges.py` workbook that `prv-08`, `prv-29`–`prv-31` mirror the pre-filled template state unless updated.
+
+---
+
+## 2026-12-09 — Isolated pytest fixture layer (`conftest.py`) and Blue hardening fixes
+
+### Symptom & Root Cause
+
+1. Running `pytest` mutated and read the live workbook, `outbox.jsonl`, `audit_logs.json`, and `meeting_requests.json` — causing 5 stale balance failures (post-`fill_charges.py`), 1 `409 Conflict` from a live `2026-12-26 8:00 PM` booking in `meeting_requests.json`, and an offline failure in `test_llm.py`.
+2. `get_optional_user()` silently treated an invalid Bearer token as anonymous on `/chat/query` instead of failing `401`.
+3. `auth/jwt.py` and `admin_routes.py` cached `settings = get_settings()` at import time, preventing isolated env/fixture overrides cleanly, and `workbook/store.py::_as_float()` used binary `float()` without decimal quantization.
+
+### Fix
+
+- Added `backend/tests/conftest.py` isolating workbook (deterministic flats `101`/`104`), `data/app_state/` JSON files, uploads, and `LLM_ENABLED=false`, plus `@pytest.mark.live_llm` on `test_llm.py`.
+- Hardened `_load_verified_user()` (`dependencies.py`), dynamic `get_settings()` + `iss`/`aud` claims (`jwt.py`), `validate_runtime_security()` (`settings.py`), `_assert_public_safe()` (`llm.py`), upload signature/size/SHA-256 (`admin_routes.py`), atomic re-ingest order (`pipeline.py`), `/ready` + `X-Request-ID` logs (`main.py`), and `Decimal` rounding (`store.py`).
+- Verified **102/102** offline `pytest` passing (`-m "not live_llm"`, 1 deselected) and **0** Ruff errors.

@@ -1,0 +1,16 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 115
+src = ["app", "tests", "../scripts", ".."]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501", "B008"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "live_llm: hits live external OpenRouter/NIM LLM endpoint (skipped in offline CI)",
+    "integration: hits external or heavy services",
+]

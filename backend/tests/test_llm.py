@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pytest
 
 
+@pytest.mark.live_llm
 def test_llm_live_call_if_configured():
     """Verify the OpenRouter credentials actually work (real API call)."""
     previous = os.environ.get("LLM_ENABLED")

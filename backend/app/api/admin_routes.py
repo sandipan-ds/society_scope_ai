@@ -5,6 +5,7 @@ Uses the JSON state store instead of SQL.
 from __future__ import annotations
 
 from datetime import date, datetime
+import hashlib
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
@@ -29,13 +30,10 @@ from app.statestore import (
     list_ingestion_jobs,
     list_meeting_requests,
     update_document,
-    update_ingestion_job,
 )
 from app.workbook import WorkbookUser
 
 router = APIRouter(prefix="/admin", tags=["admin"])
-
-settings = get_settings()
 
 ALLOWED_EXTENSIONS = {".pdf", ".txt", ".md"}
 ALLOWED_DOC_TYPES = {"notice", "policy", "agm_minutes", "circular"}
@@ -55,6 +53,7 @@ class DocumentOut(BaseModel):
     file_name: str
     issue_date: date
     uploaded_by: int | None
+    content_sha256: str | None = None
 
 
 class IngestionJobOut(BaseModel):
@@ -101,7 +100,31 @@ def upload_document(
             detail=f"Unsupported file type {suffix!r}; allowed: {sorted(ALLOWED_EXTENSIONS)}",
         )
 
-    settings.upload_path.mkdir(parents=True, exist_ok=True)
+    s = get_settings()
+    raw_bytes = file.file.read(s.max_upload_bytes + 1)
+    if len(raw_bytes) > s.max_upload_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File exceeds max allowed size of {s.max_upload_bytes // (1024 * 1024)} MiB",
+        )
+    if not raw_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Uploaded file is empty",
+        )
+    if suffix == ".pdf" and not raw_bytes.lstrip().startswith(b"%PDF-"):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Invalid PDF signature (file does not start with %PDF-)",
+        )
+    if suffix in (".txt", ".md") and b"\x00" in raw_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Binary NUL bytes are not allowed in text/markdown uploads",
+        )
+
+    sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    s.upload_path.mkdir(parents=True, exist_ok=True)
 
     doc = create_document(
         title=title,
@@ -109,11 +132,12 @@ def upload_document(
         file_name="",  # placeholder until we know the id
         issue_date=issue_date.isoformat(),
         uploaded_by=admin.id,
+        content_sha256=sha256,
     )
 
     stored_name = f"{doc.id}{suffix}"
-    dest = settings.upload_path / stored_name
-    dest.write_bytes(file.file.read())
+    dest = s.upload_path / stored_name
+    dest.write_bytes(raw_bytes)
 
     # Update document record with the stored file name.
     doc.file_name = stored_name
@@ -136,7 +160,7 @@ def delete_doc(document_id: int, admin: WorkbookUser = AdminUser) -> Response:
     doc = get_document(document_id)
     if doc is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
-    stored = settings.upload_path / doc.file_name
+    stored = get_settings().upload_path / doc.file_name
     # Remove the document's embeddings too.
     from app.retrieval import vector_store
 
@@ -290,12 +314,12 @@ def accept_committee_meeting(
             scheduled_time=payload.scheduled_time,
             duration_minutes=payload.duration_minutes,
         )
-    except LookupError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting request not found")
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting request not found") from exc
     except SlotConflictError as exc:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc))
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
     return _admin_meeting_out(req)
 
 
@@ -307,8 +331,8 @@ def reject_committee_meeting(
 ) -> AdminMeetingOut:
     try:
         req = reject_meeting_request(admin, request_id, reason=payload.reason)
-    except LookupError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting request not found")
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting request not found") from exc
     return _admin_meeting_out(req)
 
 

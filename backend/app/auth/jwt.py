@@ -9,33 +9,38 @@ from jwt import PyJWTError
 
 from app.config.settings import get_settings
 
-settings = get_settings()
-
-ALGORITHM = settings.jwt_algorithm
-
-
 def create_access_token(subject: str, roles: list[str], extra_claims: dict[str, Any] | None = None) -> str:
     """Create a signed JWT access token.
 
     `subject` is typically the user's email. `roles` is the list of role strings
     that the RBAC layer will check.
     """
+    s = get_settings()
     now = datetime.now(timezone.utc)
-    expire = now + timedelta(minutes=settings.jwt_access_token_expire_minutes)
+    expire = now + timedelta(minutes=s.jwt_access_token_expire_minutes)
     payload: dict[str, Any] = {
         "sub": subject,
         "roles": roles,
+        "iss": s.jwt_issuer,
+        "aud": s.jwt_audience,
         "iat": now,
         "exp": expire,
     }
     if extra_claims:
         payload.update(extra_claims)
-    return jwt.encode(payload, settings.jwt_secret_key, algorithm=ALGORITHM)
+    return jwt.encode(payload, s.jwt_secret_key, algorithm=s.jwt_algorithm)
 
 
 def decode_access_token(token: str) -> dict[str, Any]:
     """Decode and validate a JWT. Raises PyJWTError on any failure."""
-    return jwt.decode(token, settings.jwt_secret_key, algorithms=[ALGORITHM])
+    s = get_settings()
+    return jwt.decode(
+        token,
+        s.jwt_secret_key,
+        algorithms=[s.jwt_algorithm],
+        issuer=s.jwt_issuer,
+        audience=s.jwt_audience,
+    )
 
 
 class InvalidTokenError(Exception):

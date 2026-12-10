@@ -39,6 +39,7 @@ Read in this order:
 14. `11_PERSONALIZATION.md`
 15. `12_TROUBLESHOOTING.md`
 16. `13_FUNCTION_DEPENDENCY_TREE.md`
+17. `14_PRODUCTION_HARDENING_ROADMAP.md`
 
 This order moves from project intent to system design, then to implementation detail, and finally to project-state and collaboration docs.
 
@@ -118,6 +119,9 @@ Captures important bugs, fixes, root causes, and lessons learned.
 
 ### `13_FUNCTION_DEPENDENCY_TREE.md`
 Top-down hierarchical function call trees per workflow/script, shared leaf-node impact map, and symptom-to-function debugging guide.
+
+### `14_PRODUCTION_HARDENING_ROADMAP.md`
+Incremental P0/P1/P2 hardening roadmap covering test isolation, line-level citations, Ragas evaluations, AI/auth security, durable storage migration, observability, and Cloud Run readiness.
 
 ---
 

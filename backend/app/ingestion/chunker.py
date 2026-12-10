@@ -41,12 +41,12 @@ def _split_sections(text: str) -> list[str]:
     sections: list[str] = []
     current: list[str] = []
     for line in text.split("\n"):
-        if re.match(r"^#{1,6}\s", line) and any(l.strip() for l in current):
+        if re.match(r"^#{1,6}\s", line) and any(ln.strip() for ln in current):
             sections.append("\n".join(current).strip())
             current = [line]
         else:
             current.append(line)
-    if any(l.strip() for l in current):
+    if any(ln.strip() for ln in current):
         sections.append("\n".join(current).strip())
     return sections
 

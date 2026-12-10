@@ -37,6 +37,7 @@ Status markers used here:
 | Resume-value direction defined | ✅ | Project aimed at strong MVP quality and recruiter appeal |
 | Core repo overview created | ✅ | Root `README.md` + `docs/01_PROJECT_OVERVIEW.md` created |
 | Function dependency tree written | ✅ | `docs/13_FUNCTION_DEPENDENCY_TREE.md` (AST-verified call trees + leaf impact map + debugging index) |
+| Production hardening roadmap | ✅ | `docs/14_PRODUCTION_HARDENING_ROADMAP.md` (Blue tier implemented; Yellow/Red tracked) |
 | Document index created | ✅ | INDEX created to guide reading order |
 | Product requirements written | ✅ | PRD created |
 | System architecture written | ✅ | Architecture doc created |
@@ -53,10 +54,10 @@ Status markers used here:
 | Area | Status | Notes |
 |---|---|---|
 | Backend repo scaffold | ✅ | `backend/app/{api,auth,chat,config,guardrails,ingestion,logging,notify,prompts,retrieval,workbook}` + `backend/tests` |
-| FastAPI app entrypoint | ✅ | `backend/app/main.py` with `/health` and `/health/data` endpoints |
-| Config management | ✅ | `backend/app/config/settings.py` (pydantic-settings, env-driven, anchored at repo root) |
+| FastAPI app entrypoint | ✅ | `backend/app/main.py` with `_lifespan` security check, `request_context_and_logging` middleware (`X-Request-ID` JSON logs), `/health`, `/ready`, and sanitized `/health/data` (`503` on failure) |
+| Config management | ✅ | `backend/app/config/settings.py` (pydantic-settings, `cors_allowed_origins`, `jwt_issuer`/`jwt_audience`, `max_upload_bytes`, `validate_runtime_security()` for prod/staging) |
 | Workbook + state store paths | ✅ | `members_data_file` and `app_state_dir` settings added |
-| Health endpoint | ✅ | `/health` and `/health/data` verified by `backend/tests/test_smoke.py` (2 passing) |
+| Health & readiness endpoints | ✅ | `/health`, `/ready`, and sanitized `/health/data` verified by `test_smoke.py` + `test_hardening_blue.py` |
 | Base error handling | ✅ | Validation / generic exception handlers registered in `main.py`; SQLAlchemy handler removed |
 
 ### Phase 2 — Authentication and authorization
@@ -64,10 +65,10 @@ Status markers used here:
 | Area | Status | Notes |
 |---|---|---|
 | Users model | ✅ | Runtime auth resolves admins from `data/app_state/users.json` (`StateUser`) and residents from the Excel workbook (`WorkbookUser`) |
-| JWT auth flow | ✅ | `backend/app/auth/jwt.py` (issue/verify); 60-min expiry via env |
-| Password hashing | ✅ | `backend/app/auth/passwords.py` (raw `bcrypt`; truncates >72 bytes per spec; DEV placeholder fallback) |
+| JWT auth flow | ✅ | `backend/app/auth/jwt.py` (issue/verify with `iss` + `aud` + 60-min expiry via `get_settings()`) |
+| Password hashing | ✅ | `app/auth/passwords.py` (raw `bcrypt`; truncates >72 bytes per spec; DEV placeholder gated by `validate_runtime_security()`) |
 | Resident/admin roles | ✅ | `backend/app/auth/dependencies.py::require_role` / `require_admin` / `require_resident` |
-| Route protection | ✅ | `get_current_user` dependency + `HTTPBearer` validation on `/auth/me`, `/me/*` |
+| Route protection | ✅ | `_load_verified_user()` enforces valid Bearer tokens on both `get_current_user()` and `get_optional_user()` (returns `401`/`403` on bad tokens; never silently downgrades to anonymous) |
 | Resident scoping rules | ✅ | Service layer (`app/api/me_service.py`) always queries by the authenticated flat number; no request-supplied ids |
 | Auth routes | ✅ | `POST /auth/login`, `GET /auth/me` (audit-logged); registration disabled in Excel-only runtime |
 | Auth tests | ✅ | `backend/tests/test_auth.py` — 9 tests covering login success/fail, /me, invalid token, DEV placeholder fallback |
@@ -77,7 +78,7 @@ Status markers used here:
 
 | Area | Status | Notes |
 |---|---|---|
-| Workbook data layer | ✅ | `backend/app/workbook/store.py` reads `data/members_data/Housing_Society_Charges_and_Fines_Template_108_Residents.xlsx`; mtime-cached; exposes residents, charges, fines, payments, users |
+| Workbook data layer | ✅ | `backend/app/workbook/store.py` reads `Housing_Society_Charges_and_Fines_Template_108_Residents.xlsx`; mtime-cached; `Decimal(..., ROUND_HALF_UP)` currency normalization in `_as_float()` |
 | Workbook normalization | ✅ | `scripts/normalize_workbook.py` added formula-driven Maintenance Charges and a zero-filled Payments sheet |
 | JSON state store | ✅ | `backend/app/statestore.py` manages users, documents, ingestion_jobs, audit_logs in `data/app_state/*.json` |
 | Migration script | ✅ | `scripts/migrate_to_statestore.py` one-off migration of admin users, documents, jobs, and audit logs from legacy `database/society.db` |
@@ -92,15 +93,15 @@ Status markers used here:
 | Area | Status | Notes |
 |---|---|---|
 | Sample documents prepared | ✅ | 12 seeded metadata rows migrated to `data/app_state/documents.json` |
-| Upload flow | ✅ | `POST /admin/documents/upload` (admin-only; .pdf/.txt/.md; creates document + pending ingestion job; files stored in `data/uploads/`) |
+| Upload flow | ✅ | `POST /admin/documents/upload` (admin-only; .pdf/.txt/.md; 10 MiB max size, empty check, `%PDF-` signature & NUL-byte check, stores `content_sha256` on `StateDocument`) |
 | Document list/delete | ✅ | `GET /admin/documents`, `DELETE /admin/documents/{id}` |
 | Ingestion job tracking | ✅ | `data/app_state/ingestion_jobs.json` + `GET /admin/ingestion-jobs` |
 | Audit log viewing | ✅ | `GET /admin/audit-logs` (admin-only) |
 | Text extraction | ✅ | `app/ingestion/extractor.py` — .txt/.md direct read, .pdf via pypdf, plus conservative cleaner |
 | Chunking logic | ✅ | `app/ingestion/chunker.py` — ~600-token chunks, ~80-token overlap, paragraph/sentence boundary aware |
-| Embedding/indexing | ✅ | Chroma persistent store (`data/chroma/`, collection `society_docs_m3`) with `BGE-M3 int8` ONNX embeddings; per-chunk metadata (`document_id`, `title`, `document_type`, `source_file`, `issue_date`, `chunk_index`) |
+| Embedding/indexing | ✅ | Chroma persistent store (`data/chroma/`, collection `society_docs_m3`) with `BGE-M3 int8` ONNX embeddings (`scripts/download_model.py` SHA-256 verified) |
 | Vector retrieval | ✅ | `app/retrieval/vector_store.py` + `app/retrieval/search.py`; **BGE-M3 int8 multilingual embeddings** (ONNX, torch-free, 1024-dim) — Hindi/Marathi queries AND Marathi documents share one space with English; `app/retrieval/onnx_ef.py` generic ONNX EF; verified cross-lingual answers with citations |
-| Ingestion pipeline | ✅ | `app/ingestion/pipeline.py` — full job lifecycle pending→processing→completed/failed, audit-logged, idempotent re-ingest |
+| Ingestion pipeline | ✅ | `app/ingestion/pipeline.py` — atomic re-ingest (extracts & chunks before `delete_document_chunks()`), pending→processing→completed/failed, audit-logged |
 | Ingest trigger | ✅ | `POST /admin/documents/ingest` processes all pending jobs |
 | Official PDF corpus | ✅ | 12 PDFs across 4 folders — `data/soc_rules/` (5 policies incl. `Managing_Committee_Contacts.pdf`), `data/mah_housing_soc_rules/` (Act), `data/mins_of_meeting/` (3 minutes), `data/notices/` (3 notices); 400 chunks ingested |
 | Folder bulk registration | ✅ | `scripts/register_docs.py` — scans the 4 folders, registers + ingests new PDFs only (idempotent) |
@@ -117,7 +118,7 @@ Status markers used here:
 | Committee meeting workflow | ✅ | `app/notify/meetings.py` + `app/notify/calendar.py` + `app/statestore.py` (`meeting_requests.json`) + `/me/meetings` + `/admin/meetings/{id}/{accept,reject}` + multi-turn chat flow; enforces society office hours (Mon–Fri 8–9 PM, Sat–Sun 11 AM–12 PM & 8–9 PM IST), checks local + Google Calendar `freeBusy` conflicts, creates live Google Calendar events + Google Meet links via OAuth 2.0 (`scripts/setup_google_calendar.py`), and notifies member/committee |
 | Local vs. cloud LLM split & launcher | ✅ | Default `.env` uses `LLM_PROVIDER=openrouter` (OpenRouter → NVIDIA NIM fallback → deterministic); `soc_agent.py` + `run.bat` / `run.ps1` launch backend + `demo-login.html` with `run soc_agent api` / `ollama` / `no-llm` / `nim` flags (`**/.env` excluded in `.dockerignore`) |
 | Public answer flow | ✅ | `app/chat/orchestrator.py` + `composer.py` — LLM-phrased grounded answers with deterministic two-stage extractor (chunk-coverage + max-IDF + coverage bonus + next-sentence continuation) as fallback; keyword-overlap domain guard; citations stripped on fallback |
-| LLM integration | ✅ | `app/chat/llm.py` — OpenRouter primary + `:free` models → NVIDIA NIM fallback (symmetric when `LLM_PROVIDER=nim`), plus local Ollama support; used ONLY for public answers; private data never sent |
+| LLM integration | ✅ | `app/chat/llm.py` — OpenRouter primary + `:free` models → NVIDIA NIM fallback (symmetric when `LLM_PROVIDER=nim`), plus local Ollama; `_assert_public_safe()` outbound guard blocks canary/token/private-ledger leaks |
 | Private answer flow | ✅ | `app/chat/private_context.py` + `private_query.py` — scoped workbook answers; granular intents: fine type × month, any-fine, total charges, payment status, payment history, notify |
 | Notifications | ✅ | `app/notify/service.py` + `app/notify/reminders.py` — email/SMS with SMTP/Twilio providers + dev outbox default; member self-service chat intents ("email me my dues"); admin broadcast `POST /admin/notify/reminders` scoped to current-month unpaid; **Gmail SMTP live** (July reminders delivered to flats 603 + 702) |
 | Scheduled monthly reminders | ✅ | `scripts/send_monthly_reminders.py` (+ `--dry-run`) registered as Windows task `SocietyDuesReminder` — 25th monthly 10:00 AM, logged to `data/app_state/monthly_reminders.log`; setup script `scripts/setup_monthly_reminder_task.ps1` |
@@ -152,11 +153,12 @@ Status markers used here:
 | Refusal tests | ✅ | Covered in `test_chat.py` (neighbor dues, specific flat fine, other-resident payments, unauthenticated private) |
 | Guardrails & meetings tests | ✅ | `backend/tests/test_guardrails_and_meetings.py` — 11 passing (greetings, off-topic blocking, date-aware retrieval, meeting workflow, RBAC, outbox) |
 | Launcher & LLM chain tests | ✅ | `backend/tests/test_launcher_and_llm_chain.py` — 6 passing (OpenRouter -> NIM fallthrough, missing-key NIM fallback, Ollama/no-LLM, `run soc_agent` CLI) |
-| Eval harness | ✅ | `data/eval_queries/eval_queries.jsonl` (97 cases: 31 public / 34 private / 22 unauthorized / 10 hybrid) + `scripts/run_eval.py`; `public` (31/31), `unauthorized` (22/22), `hybrid` (10/10) verified after latest edits (note: 4 private evals + 5 legacy pytest balance assertions reflect pre-`fill_charges.py` workbook data) |
-| Latest pytest verification snapshot | ✅ | Latest run in `backend/tests/` (`LLM_ENABLED=false`, sandbox): 90/97 passing; 5 balance assertions in `test_chat.py`/`test_notify.py` reflect pre-`fill_charges.py` workbook data, 1 live slot conflict (`2026-12-26 8:00 PM` already booked in live `meeting_requests.json`), and `test_llm.py` failed in offline sandbox |
+| Eval harness | ✅ | `data/eval_queries/eval_queries.jsonl` (97 cases: 31 public / 34 private / 22 unauthorized / 10 hybrid) + `scripts/run_eval.py` (`--report-dir` JSON/Markdown scorecards, p50/p95 latency, confusion matrix); `public` (31/31), `unauthorized` (22/22), `hybrid` (10/10) verified after Blue hardening |
+| Hardening & Blue-tier suite | ✅ | `backend/tests/conftest.py` (isolated workbook/JSON/uploads, `LLM_ENABLED=false`) + `backend/tests/test_hardening_blue.py` (invalid-token `401` on `/chat/query`, prod startup security check, outbound LLM PII guard, PDF signature/NUL-byte/SHA-256 upload checks, atomic re-ingest, `/ready` + `X-Request-ID`) |
+| Latest pytest & lint snapshot | ✅ | **102/102** offline `pytest` passing (`-m "not live_llm"`, 1 live-LLM test deselected in offline mode) and `ruff check` **0 errors**; CI configured in `.github/workflows/ci.yml` + `backend/pyproject.toml` |
 | Notification tests | ✅ | `backend/tests/test_notify.py` — self-service intents, outbox writes, admin broadcast scoping, RBAC |
 | Audit logging | ✅ | Login/me + `query_private`/`query_public` + `access_denied` + `upload_document`/`delete_document`/`ingest_trigger`/`ingestion_job` events all logged to `data/app_state/audit_logs.json` |
-| Deployment prep | ✅ | `Dockerfile` + `docker-compose.yml` + `.dockerignore` + `start.ps1`/`start.sh` + `DEPLOY.md` + `scripts/download_model.py`; Docker build verified end-to-end (health, public + private scoped answers) |
+| Deployment prep | ✅ | Non-root `Dockerfile` (`appuser`, `${PORT:-8000}`), dynamic API base URL in `demo-login.html`, `docker-compose.yml`, `.dockerignore`, `start.ps1`/`start.sh`, `DEPLOY.md`, SHA-256 verified `scripts/download_model.py` |
 | Notification resilience | ✅ | SMTP/Twilio failures degrade to outbox (`smtp_failed`/`twilio_failed`) instead of crashing the chat endpoint |
 | Demo assets/screenshots | ⬜ | Not started |
 
@@ -185,6 +187,7 @@ The following documents are now available in the repo:
 17. `docs/11_PERSONALIZATION.md`
 18. `docs/12_TROUBLESHOOTING.md`
 19. `docs/13_FUNCTION_DEPENDENCY_TREE.md`
+20. `docs/14_PRODUCTION_HARDENING_ROADMAP.md`
 
 ---
 
@@ -233,9 +236,9 @@ The project must refuse unauthorized access to another resident's private data.
 11. ✅ Switch to Excel-only runtime (`backend/app/workbook/`, `backend/app/statestore.py`, workbook normalization, migration script)
 12. ✅ Plug OpenAI-compatible LLMs behind `app/chat/composer.py` (OpenRouter → NVIDIA NIM fallback, Ollama `gemma-4-e2b-it:latest`, and `run soc_agent` launcher)
 13. ✅ Add greetings, strict off-topic guardrails, date-aware latest-meeting/document retrieval, and committee meeting workflow (with live Google Calendar + Google Meet creation)
-14. ✅ Consolidated user/validation guide into root `README.md` (removed redundant `USER.md` & `project_status.md`) and added `docs/13_FUNCTION_DEPENDENCY_TREE.md`
-15. ⬜ Optional: admin document-upload UI in `demo-login.html` (API works)
-16. ⬜ Optional: update 5 balance-fixture assertions in `test_chat.py`/`test_notify.py` + 4 private eval expectations for post-`fill_charges.py` workbook data, plus demo screenshots
+14. ✅ Consolidated user/validation guide into root `README.md` (removed redundant `USER.md` & `project_status.md`) and added `docs/13_FUNCTION_DEPENDENCY_TREE.md` + `docs/14_PRODUCTION_HARDENING_ROADMAP.md`
+15. ✅ Completed Phase 1/4/6/8/9 **Blue** hardening: `conftest.py` isolated tests (`102/102` offline pass), Ruff + GitHub CI, strict Bearer validation in `get_optional_user()`, prod startup secret check, outbound LLM PII guard, upload magic-byte/size/SHA-256 checks, atomic re-ingest order, `Decimal` workbook math, `/ready` + `X-Request-ID` structured logs, non-root `$PORT` `Dockerfile`, dynamic `demo-login.html` API URL, SHA-256 check in `download_model.py`, and `--report-dir` eval scorecards
+16. ⬜ Next (**Yellow** roadmap tier): Ragas public evaluation metrics, page/paragraph/line evidence citations (`evidence.py` + `citations.py`), hybrid BM25 + dense retrieval, rate limiting, and admin UI panel
 
 ---
 

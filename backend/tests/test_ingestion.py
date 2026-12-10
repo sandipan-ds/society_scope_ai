@@ -2,7 +2,6 @@
 vector store writes, and the admin ingest trigger."""
 import os
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -35,9 +34,11 @@ def test_extract_md(tmp_path: Path):
 
 
 def test_extract_unsupported_type_raises(tmp_path: Path):
+    from app.ingestion.extractor import ExtractionError
+
     f = tmp_path / "doc.exe"
     f.write_bytes(b"MZ")
-    with pytest.raises(Exception):
+    with pytest.raises(ExtractionError):
         extract_text(f)
 
 

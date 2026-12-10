@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
 
@@ -127,11 +128,13 @@ def _as_int(value: Any) -> int:
 
 
 def _as_float(value: Any) -> float:
+    """Parse monetary cell via Decimal (exact 2-decimal INR rounding)."""
     if value is None or (isinstance(value, float) and pd.isna(value)):
         return 0.0
     try:
-        return float(value)
-    except (ValueError, TypeError):
+        dec = Decimal(str(value).strip().replace(",", ""))
+        return float(dec.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    except (InvalidOperation, ValueError, TypeError):
         return 0.0
 
 
@@ -304,7 +307,7 @@ def get_monthly_charges(flat_no: str) -> list[MonthlyCharge]:
     """
     base = _maintenance_base_amount(flat_no)
     fine_values = {i: 0.0 for i in range(12)}
-    for fine_type, sheet_name in FINE_SHEETS:
+    for _fine_type, sheet_name in FINE_SHEETS:
         df = _get_fine_df(sheet_name)
         for i, amount in enumerate(_lookup_month_values(df, flat_no)):
             fine_values[i] += amount
@@ -313,7 +316,7 @@ def get_monthly_charges(flat_no: str) -> list[MonthlyCharge]:
     statuses = _month_payment_statuses(flat_no, month_totals)
 
     charges = []
-    for i, label in enumerate(MONTH_LABELS):
+    for i, _label in enumerate(MONTH_LABELS):
         status, paid = statuses[i]
         charges.append(
             MonthlyCharge(

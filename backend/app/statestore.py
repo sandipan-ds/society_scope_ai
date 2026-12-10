@@ -8,7 +8,6 @@ human-readable JSON files so the backend can run without a SQL database.
 from __future__ import annotations
 
 import json
-import os
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -144,6 +143,7 @@ class StateDocument:
     issue_date: str
     uploaded_by: int | None
     created_at: str
+    content_sha256: str | None = None
 
 
 def list_documents() -> list[StateDocument]:
@@ -157,7 +157,14 @@ def get_document(doc_id: int) -> StateDocument | None:
     return None
 
 
-def create_document(title: str, document_type: str, file_name: str, issue_date: str, uploaded_by: int | None) -> StateDocument:
+def create_document(
+    title: str,
+    document_type: str,
+    file_name: str,
+    issue_date: str,
+    uploaded_by: int | None,
+    content_sha256: str | None = None,
+) -> StateDocument:
     docs = _load("documents")
     doc = StateDocument(
         id=_next_id(docs),
@@ -167,6 +174,7 @@ def create_document(title: str, document_type: str, file_name: str, issue_date: 
         issue_date=issue_date,
         uploaded_by=uploaded_by,
         created_at=_now_iso(),
+        content_sha256=content_sha256,
     )
     docs.append(asdict(doc))
     _save("documents", docs)

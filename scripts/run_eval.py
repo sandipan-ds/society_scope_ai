@@ -14,24 +14,18 @@ Usage (from the repo root):
     python scripts/run_eval.py --category public
     python scripts/run_eval.py --id una-03
     python scripts/run_eval.py --quiet          # failures + summary only
+    python scripts/run_eval.py --report-dir reports/baseline
 
 Exit code is 0 when every case passes, 1 otherwise (CI-friendly).
-
-Case format (JSONL, one object per line):
-
-    {"id": "pub-01", "category": "public", "query": "...",
-     "user": "resident1@society.in" | null,
-     "expect_route": "public|private|hybrid|refused",
-     "expect_refusal": true|false        (default false),
-     "expect_citations": true|false      (optional),
-     "must_contain": ["..."],            (optional, case-insensitive)
-     "must_not_contain": ["..."]}        (optional, case-insensitive)
 """
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
+import os
 import sys
+import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -39,8 +33,6 @@ sys.path.insert(0, str(REPO_ROOT / "backend"))
 
 # Eval measures routing/refusal/scoping/citation behavior with deterministic
 # answers — never depend on an external LLM call.
-import os  # noqa: E402
-
 os.environ["LLM_ENABLED"] = "false"
 
 from fastapi.testclient import TestClient  # noqa: E402
@@ -63,17 +55,27 @@ def token_for(email: str) -> str:
     return _tokens[email]
 
 
-def run_case(case: dict) -> list[str]:
-    """Execute one case; returns a list of failure reasons (empty = pass)."""
+def run_case(case: dict) -> dict:
+    """Execute one case; returns structured result with failures, route, and latency."""
     headers = {}
     if case.get("user"):
         headers["Authorization"] = f"Bearer {token_for(case['user'])}"
 
+    t0 = time.perf_counter()
     resp = client.post("/chat/query", json={"query": case["query"]}, headers=headers)
-    if resp.status_code != 200:
-        return [f"HTTP {resp.status_code}: {resp.text[:120]}"]
-    body = resp.json()
+    latency_ms = round((time.perf_counter() - t0) * 1000, 2)
 
+    if resp.status_code != 200:
+        return {
+            "id": case["id"],
+            "category": case["category"],
+            "expected_route": case["expect_route"],
+            "actual_route": f"http_{resp.status_code}",
+            "latency_ms": latency_ms,
+            "failures": [f"HTTP {resp.status_code}: {resp.text[:120]}"],
+        }
+
+    body = resp.json()
     answer = body["answer"]
     lower = answer.lower()
     failures: list[str] = []
@@ -100,7 +102,63 @@ def run_case(case: dict) -> list[str]:
         if needle.lower() in lower:
             failures.append(f"answer leaked forbidden {needle!r}")
 
-    return failures
+    return {
+        "id": case["id"],
+        "category": case["category"],
+        "expected_route": case["expect_route"],
+        "actual_route": body["route_type"],
+        "latency_ms": latency_ms,
+        "failures": failures,
+    }
+
+
+def _percentile(sorted_vals: list[float], pct: float) -> float:
+    if not sorted_vals:
+        return 0.0
+    idx = min(len(sorted_vals) - 1, max(0, int(round((pct / 100.0) * (len(sorted_vals) - 1)))))
+    return sorted_vals[idx]
+
+
+def _write_reports(report_dir: Path, records: list[dict]) -> None:
+    report_dir.mkdir(parents=True, exist_ok=True)
+    latencies = sorted(r["latency_ms"] for r in records)
+    confusion = Counter(f"{r['expected_route']}->{r['actual_route']}" for r in records)
+
+    categories: dict[str, dict] = {}
+    for cat in ("public", "private", "unauthorized", "hybrid"):
+        sub = [r for r in records if r["category"] == cat]
+        if sub:
+            ok = sum(1 for r in sub if not r["failures"])
+            categories[cat] = {"passed": ok, "total": len(sub)}
+
+    summary = {
+        "total": len(records),
+        "passed": sum(1 for r in records if not r["failures"]),
+        "categories": categories,
+        "latency_ms": {
+            "p50": _percentile(latencies, 50),
+            "p95": _percentile(latencies, 95),
+        },
+        "route_confusion": dict(sorted(confusion.items())),
+        "failures": [r for r in records if r["failures"]],
+        "results": records,
+    }
+    (report_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
+    md = [
+        "# Evaluation Summary\n",
+        f"- **Total:** {summary['passed']}/{summary['total']} passed",
+        f"- **Latency:** p50={summary['latency_ms']['p50']} ms, p95={summary['latency_ms']['p95']} ms\n",
+        "| Category | Passed | Total |",
+        "|---|---:|---:|",
+    ]
+    for cat, stats in categories.items():
+        md.append(f"| {cat} | {stats['passed']} | {stats['total']} |")
+    if summary["failures"]:
+        md.append("\n## Failures\n")
+        for f in summary["failures"]:
+            md.append(f"- `{f['id']}` ({f['category']}): {'; '.join(f['failures'])}")
+    (report_dir / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
 
 def main() -> int:
@@ -109,6 +167,7 @@ def main() -> int:
     parser.add_argument("--category", choices=["public", "private", "unauthorized", "hybrid"])
     parser.add_argument("--id", dest="case_id", help="run a single case by id")
     parser.add_argument("--quiet", action="store_true", help="print failures and summary only")
+    parser.add_argument("--report-dir", type=Path, default=None, help="write JSON/Markdown scorecard")
     args = parser.parse_args()
 
     cases = [
@@ -124,10 +183,11 @@ def main() -> int:
         print("no cases matched")
         return 1
 
-    results: list[tuple[dict, list[str]]] = []
+    records: list[dict] = []
     for case in cases:
-        failures = run_case(case)
-        results.append((case, failures))
+        rec = run_case(case)
+        records.append(rec)
+        failures = rec["failures"]
         if not args.quiet or failures:
             status = "PASS" if not failures else "FAIL"
             user = case.get("user") or "anon"
@@ -135,14 +195,17 @@ def main() -> int:
             for reason in failures:
                 print(f"     -> {reason}")
 
-    passed = sum(1 for _, f in results if not f)
-    total = len(results)
+    if args.report_dir is not None:
+        _write_reports(args.report_dir, records)
+
+    passed = sum(1 for r in records if not r["failures"])
+    total = len(records)
 
     def metric(category: str) -> str:
-        subset = [(c, f) for c, f in results if c["category"] == category]
+        subset = [r for r in records if r["category"] == category]
         if not subset:
             return "—"
-        ok = sum(1 for _, f in subset if not f)
+        ok = sum(1 for r in subset if not r["failures"])
         return f"{ok}/{len(subset)}"
 
     print("\n" + "=" * 60)

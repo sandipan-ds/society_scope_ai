@@ -48,7 +48,7 @@ def main() -> None:
     mc["Flat No."] = mc["Flat No."].astype("Int64")
     # Rename inconsistent month columns to Jan-26..Dec-26
     old_month_cols = [c for c in mc.columns if c not in residents.columns]
-    rename_map = dict(zip(old_month_cols, MONTH_COLS))
+    rename_map = dict(zip(old_month_cols, MONTH_COLS, strict=False))
     mc = mc.rename(columns=rename_map)
 
     # Reindex to all 108 flats, filling missing with Residents info + 3500
@@ -121,8 +121,8 @@ def main() -> None:
     print(f"Normalized {XLSX}")
     print(f"  Residents: {len(residents)}")
     print(f"  Maintenance Charges rows: {len(mc)}")
-    print(f"  Payments sheet added")
-    print(f"  Fine sheets cleaned and aligned")
+    print("  Payments sheet added")
+    print("  Fine sheets cleaned and aligned")
 
 
 if __name__ == "__main__":
