@@ -30,7 +30,7 @@ jobs:
       - name: Lint with Ruff
         run: |
           cd backend
-          ruff check app tests ../scripts ../soc_agent.py ../fill_charges.py
+          ruff check app tests ../scripts ../evals ../soc_agent.py ../fill_charges.py
 
       - name: Cache ONNX embedding model
         uses: actions/cache@v4

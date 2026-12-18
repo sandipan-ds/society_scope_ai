@@ -56,14 +56,22 @@ class OnnxSentenceEF:
 
     def __call__(self, input: list[str]) -> list[list[float]]:  # noqa: A002
         self._load()
-        # Batch to keep per-run tensors small (a single 358x1024-token batch
-        # through a 24-layer model stalls single-machine CPU for tens of
-        # minutes; 32-at-a-time streams through in about a minute).
-        out: list[list[float]] = []
-        batch_size = 32
         texts = list(input)
-        for start in range(0, len(texts), batch_size):
-            out.extend(self._embed_batch(texts[start : start + batch_size]))
+        if not texts:
+            return []
+        if len(texts) == 1:
+            return self._embed_batch(texts)
+
+        # Length-sort into small batches so short chunks aren't padded to 1024 tokens,
+        # then restore original order.
+        order = sorted(range(len(texts)), key=lambda idx: len(texts[idx]))
+        batch_size = 8
+        out: list[list[float]] = [[] for _ in texts]
+        for start in range(0, len(order), batch_size):
+            idxs = order[start : start + batch_size]
+            embs = self._embed_batch([texts[i] for i in idxs])
+            for i, emb in zip(idxs, embs, strict=True):
+                out[i] = emb
         return out
 
     def _embed_batch(self, texts: list[str]) -> list[list[float]]:

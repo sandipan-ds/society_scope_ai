@@ -5,11 +5,12 @@ inside the workbook; admins are seeded in the JSON state store.
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.auth.dependencies import CurrentUser
 from app.auth.jwt import create_access_token
 from app.auth.passwords import verify_password
+from app.auth.rate_limit import rate_limit
 from app.auth.schemas import LoginRequest, MeResponse, TokenResponse
 from app.statestore import add_audit_log
 from app.workbook import WorkbookUser, get_user_by_email
@@ -38,7 +39,7 @@ def register() -> dict:
     )
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login", response_model=TokenResponse, dependencies=[Depends(rate_limit("login"))])
 def login(payload: LoginRequest) -> TokenResponse:
     """Exchange credentials for a JWT access token."""
     user = get_user_by_email(payload.email)

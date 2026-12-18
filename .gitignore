@@ -6,6 +6,7 @@
 data/
 *.onnx
 ALL_DOCS_COMBINED.md
+evals/reports/
 
 # Byte-compiled / cache.
 __pycache__/

@@ -1,6 +1,7 @@
-"""Text extraction for supported document types (.txt, .md, .pdf)."""
+"""Text and per-page extraction for supported document types (.txt, .md, .pdf)."""
 from __future__ import annotations
 
+from dataclasses import dataclass
 import re
 from pathlib import Path
 
@@ -9,14 +10,30 @@ class ExtractionError(Exception):
     pass
 
 
-def extract_text(path: Path) -> str:
-    """Extract raw text from a document file."""
+@dataclass(frozen=True)
+class ExtractedPage:
+    """One cleaned page of extracted text (1-based for PDF, None for TXT/MD)."""
+
+    page_number: int | None
+    text: str
+
+
+def extract_pages(path: Path) -> list[ExtractedPage]:
+    """Extract cleaned pages with 1-based physical page numbers where applicable."""
     suffix = path.suffix.lower()
     if suffix in (".txt", ".md"):
-        return _extract_text_file(path)
+        cleaned = clean_text(_extract_text_file(path))
+        if not cleaned:
+            raise ExtractionError("Document produced no extractable text")
+        return [ExtractedPage(page_number=None, text=cleaned)]
     if suffix == ".pdf":
-        return _extract_pdf(path)
+        return _extract_pdf_pages(path)
     raise ExtractionError(f"Unsupported file type: {suffix}")
+
+
+def extract_text(path: Path) -> str:
+    """Extract cleaned full-document text as a single string."""
+    return "\n\n".join(page.text for page in extract_pages(path))
 
 
 def _extract_text_file(path: Path) -> str:
@@ -26,20 +43,21 @@ def _extract_text_file(path: Path) -> str:
         return path.read_text(encoding="latin-1")
 
 
-def _extract_pdf(path: Path) -> str:
+def _extract_pdf_pages(path: Path) -> list[ExtractedPage]:
     try:
         from pypdf import PdfReader
     except ImportError as exc:
         raise ExtractionError("pypdf is required for PDF extraction") from exc
 
     reader = PdfReader(str(path))
-    pages = []
-    for page in reader.pages:
-        pages.append(page.extract_text() or "")
-    text = "\n\n".join(p for p in pages if p.strip())
-    if not text.strip():
+    pages: list[ExtractedPage] = []
+    for idx, page in enumerate(reader.pages, start=1):
+        cleaned = clean_text(page.extract_text() or "")
+        if cleaned:
+            pages.append(ExtractedPage(page_number=idx, text=cleaned))
+    if not pages:
         raise ExtractionError("PDF produced no extractable text")
-    return text
+    return pages
 
 
 def clean_text(text: str) -> str:

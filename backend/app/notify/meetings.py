@@ -109,6 +109,16 @@ def accept_meeting_request(
         raise ValueError("Date and time are required when accepting a meeting request.")
 
     start_dt, end_dt, final_date, final_time = parse_slot(raw_date, raw_time, duration_minutes)
+
+    # Idempotency: repeated confirmation for the same confirmed slot is a no-op.
+    if (
+        req.status in ("accepted", "modified")
+        and req.scheduled_date == final_date
+        and req.scheduled_time == final_time
+        and (req.duration_minutes or 30) == duration_minutes
+    ):
+        return req
+
     validate_office_hours(start_dt, duration_minutes)
     check_availability(start_dt, end_dt, exclude_request_id=req.id)
 
@@ -135,19 +145,22 @@ def accept_meeting_request(
         end_dt=end_dt,
     )
 
-    req.status = "modified" if was_modified else "accepted"
+    cal_status = cal_result.get("status")
+    cal_failed = cal_status == "failed"
+
+    req.status = "calendar_pending" if cal_failed else ("modified" if was_modified else "accepted")
     req.scheduled_date = final_date
     req.scheduled_time = final_time
     req.duration_minutes = duration_minutes
     req.rejection_reason = None
-    req.calendar_status = cal_result.get("status")
+    req.calendar_status = cal_status
     req.calendar_event_id = cal_result.get("event_id")
     req.meet_link = cal_result.get("meet_link")
     req.reviewed_by = admin.id
     req.reviewed_at = datetime.now(timezone.utc).isoformat()
     update_meeting_request(req)
 
-    if req.resident_email:
+    if req.resident_email and not cal_failed:
         if was_modified:
             status_text = (
                 f"accepted with a modified schedule (requested: "

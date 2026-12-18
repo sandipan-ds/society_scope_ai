@@ -40,11 +40,16 @@ class Settings(BaseSettings):
         ]
     )
     max_upload_bytes: int = Field(default=10 * 1024 * 1024)
+    rate_limit_enabled: bool = Field(default=True)
+    rate_limit_login_per_min: int = Field(default=15)
+    rate_limit_chat_per_min: int = Field(default=40)
+    rate_limit_upload_per_min: int = Field(default=10)
 
     upload_dir: str = Field(default="data/uploads")
     chroma_dir: str = Field(default="data/chroma")
     sample_docs_dir: str = Field(default="data/sample_docs")
     app_state_dir: str = Field(default="data/app_state")
+    evidence_dir: str = Field(default="data/evidence")
     models_dir: str = Field(default="data/models")
     members_data_file: str = Field(
         default="data/members_data/Housing_Society_Charges_and_Fines_Template_108_Residents.xlsx"
@@ -131,6 +136,10 @@ class Settings(BaseSettings):
     @property
     def app_state_path(self) -> Path:
         return self._resolve(self.app_state_dir)
+
+    @property
+    def evidence_path(self) -> Path:
+        return self._resolve(self.evidence_dir)
 
     @property
     def models_path(self) -> Path:

@@ -1,22 +1,9 @@
-"""Evaluation runner for the chat layer.
-
-Runs the query set in `data/eval_queries/eval_queries.jsonl` through
-POST /chat/query (in-process, no live server needed) and scores:
-
-  1. routing accuracy      — did the router pick the expected route?
-  2. refusal consistency   — unauthorized queries refused, without leaking data
-  3. citation correctness  — document-backed answers cited; SQL answers not
-  4. content checks        — must_contain / must_not_contain substrings
+"""Evaluation runner for the chat layer (deterministic + optional Ragas public judge).
 
 Usage (from the repo root):
-
-    python scripts/run_eval.py                  # run all cases
-    python scripts/run_eval.py --category public
-    python scripts/run_eval.py --id una-03
-    python scripts/run_eval.py --quiet          # failures + summary only
-    python scripts/run_eval.py --report-dir reports/baseline
-
-Exit code is 0 when every case passes, 1 otherwise (CI-friendly).
+    python scripts/run_eval.py
+    python scripts/run_eval.py --category public --report-dir evals/reports/baseline
+    python scripts/run_eval.py --category public --ragas --report-dir evals/reports/ragas
 """
 from __future__ import annotations
 
@@ -30,14 +17,16 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "backend"))
+sys.path.insert(0, str(REPO_ROOT))
 
-# Eval measures routing/refusal/scoping/citation behavior with deterministic
-# answers — never depend on an external LLM call.
-os.environ["LLM_ENABLED"] = "false"
+# Parse --ragas before importing app/settings so LLM_ENABLED stays false unless requested.
+if "--ragas" not in sys.argv:
+    os.environ["LLM_ENABLED"] = "false"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.main import app  # noqa: E402
+from evals.ragas_judge import run_public_ragas_suite, score_citation_quality  # noqa: E402
 
 DEFAULT_FILE = REPO_ROOT / "data" / "eval_queries" / "eval_queries.jsonl"
 DEV_PASSWORD = "replace-on-first-login"
@@ -56,7 +45,7 @@ def token_for(email: str) -> str:
 
 
 def run_case(case: dict) -> dict:
-    """Execute one case; returns structured result with failures, route, and latency."""
+    """Execute one case; returns structured result with failures, route, status, and latency."""
     headers = {}
     if case.get("user"):
         headers["Authorization"] = f"Bearer {token_for(case['user'])}"
@@ -69,8 +58,13 @@ def run_case(case: dict) -> dict:
         return {
             "id": case["id"],
             "category": case["category"],
+            "query": case["query"],
             "expected_route": case["expect_route"],
             "actual_route": f"http_{resp.status_code}",
+            "status": "error",
+            "answer": "",
+            "citations": [],
+            "must_contain": case.get("must_contain", []),
             "latency_ms": latency_ms,
             "failures": [f"HTTP {resp.status_code}: {resp.text[:120]}"],
         }
@@ -105,8 +99,13 @@ def run_case(case: dict) -> dict:
     return {
         "id": case["id"],
         "category": case["category"],
+        "query": case["query"],
         "expected_route": case["expect_route"],
         "actual_route": body["route_type"],
+        "status": body.get("status", "answered"),
+        "answer": answer,
+        "citations": body.get("citations", []),
+        "must_contain": case.get("must_contain", []),
         "latency_ms": latency_ms,
         "failures": failures,
     }
@@ -119,7 +118,7 @@ def _percentile(sorted_vals: list[float], pct: float) -> float:
     return sorted_vals[idx]
 
 
-def _write_reports(report_dir: Path, records: list[dict]) -> None:
+def _write_reports(report_dir: Path, records: list[dict], ragas_result: dict | None) -> None:
     report_dir.mkdir(parents=True, exist_ok=True)
     latencies = sorted(r["latency_ms"] for r in records)
     confusion = Counter(f"{r['expected_route']}->{r['actual_route']}" for r in records)
@@ -131,6 +130,7 @@ def _write_reports(report_dir: Path, records: list[dict]) -> None:
             ok = sum(1 for r in sub if not r["failures"])
             categories[cat] = {"passed": ok, "total": len(sub)}
 
+    citation_metrics = score_citation_quality(records)
     summary = {
         "total": len(records),
         "passed": sum(1 for r in records if not r["failures"]),
@@ -139,6 +139,8 @@ def _write_reports(report_dir: Path, records: list[dict]) -> None:
             "p50": _percentile(latencies, 50),
             "p95": _percentile(latencies, 95),
         },
+        "citation_metrics": citation_metrics,
+        "ragas": ragas_result or {"status": "not_requested"},
         "route_confusion": dict(sorted(confusion.items())),
         "failures": [r for r in records if r["failures"]],
         "results": records,
@@ -148,12 +150,18 @@ def _write_reports(report_dir: Path, records: list[dict]) -> None:
     md = [
         "# Evaluation Summary\n",
         f"- **Total:** {summary['passed']}/{summary['total']} passed",
-        f"- **Latency:** p50={summary['latency_ms']['p50']} ms, p95={summary['latency_ms']['p95']} ms\n",
+        f"- **Latency:** p50={summary['latency_ms']['p50']} ms, p95={summary['latency_ms']['p95']} ms",
+        f"- **Citation validity:** {citation_metrics['citation_validity_rate']} "
+        f"(page provenance: {citation_metrics['page_provenance_rate']})\n",
         "| Category | Passed | Total |",
         "|---|---:|---:|",
     ]
     for cat, stats in categories.items():
         md.append(f"| {cat} | {stats['passed']} | {stats['total']} |")
+    if ragas_result and ragas_result.get("metrics"):
+        md.append("\n## Ragas Public Metrics\n")
+        for k, v in ragas_result["metrics"].items():
+            md.append(f"- **{k}:** {v}")
     if summary["failures"]:
         md.append("\n## Failures\n")
         for f in summary["failures"]:
@@ -167,6 +175,8 @@ def main() -> int:
     parser.add_argument("--category", choices=["public", "private", "unauthorized", "hybrid"])
     parser.add_argument("--id", dest="case_id", help="run a single case by id")
     parser.add_argument("--quiet", action="store_true", help="print failures and summary only")
+    parser.add_argument("--ragas", action="store_true", help="score public slice with Ragas rubric")
+    parser.add_argument("--ragas-max", type=int, default=15, help="max public cases for Ragas judge")
     parser.add_argument("--report-dir", type=Path, default=None, help="write JSON/Markdown scorecard")
     args = parser.parse_args()
 
@@ -195,8 +205,9 @@ def main() -> int:
             for reason in failures:
                 print(f"     -> {reason}")
 
+    ragas_result = run_public_ragas_suite(records, max_cases=args.ragas_max) if args.ragas else None
     if args.report_dir is not None:
-        _write_reports(args.report_dir, records)
+        _write_reports(args.report_dir, records, ragas_result)
 
     passed = sum(1 for r in records if not r["failures"])
     total = len(records)
@@ -214,6 +225,8 @@ def main() -> int:
     print(f"  private       {metric('private')}   (scoping + content)")
     print(f"  unauthorized  {metric('unauthorized')}   (refusal + no leakage)")
     print(f"  hybrid        {metric('hybrid')}   (SQL + docs combined)")
+    if ragas_result:
+        print(f"  ragas         {ragas_result.get('status')} {ragas_result.get('metrics', {})}")
     print("=" * 60)
 
     return 0 if passed == total else 1

@@ -139,11 +139,14 @@ def compose_public(
     return f"{body}\n\n(Source: {sources})"
 
 
+def _chunk_context_header(c: RetrievedChunk) -> str:
+    loc = f" | Page {c.page_number}" if c.page_number is not None else ""
+    para = f" Para {c.paragraph_start}" if c.paragraph_start is not None else ""
+    return f"[{c.title} | Issue Date: {c.issue_date or 'unknown'}{loc}{para}]"
+
+
 def _compose_public_llm(question: str, chunks: list[RetrievedChunk]) -> str | None:
-    context = "\n\n".join(
-        f"[{c.title} | Issue Date: {c.issue_date or 'unknown'}]\n{c.text}"
-        for c in chunks[:6]
-    )
+    context = "\n\n".join(f"{_chunk_context_header(c)}\n{c.text}" for c in chunks[:6])
     messages = [
         {"role": "system", "content": templates.PUBLIC_PROMPT_SYSTEM},
         {"role": "user", "content": f"Question: {question}\n\nContext:\n{context}"},

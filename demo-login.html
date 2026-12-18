@@ -565,7 +565,13 @@
         for (const c of data.citations) {
           const tag = document.createElement("span");
           tag.className = "cite";
-          tag.textContent = `${c.title} (${c.document_type}, ${c.issue_date})`;
+          const parts = [];
+          if (c.page_number) parts.push(c.page_end && c.page_end !== c.page_number ? `pp. ${c.page_number}-${c.page_end}` : `p. ${c.page_number}`);
+          if (c.paragraph_number) parts.push(`para ${c.paragraph_number}`);
+          if (c.line_start) parts.push(c.line_end && c.line_end !== c.line_start ? `lines ${c.line_start}-${c.line_end}` : `line ${c.line_start}`);
+          const loc = parts.length ? `, ${parts.join(", ")}` : "";
+          tag.textContent = `${c.title} (${c.document_type}, ${c.issue_date}${loc})`;
+          if (c.excerpt) tag.title = c.excerpt;
           cites.appendChild(tag);
         }
         wrap.appendChild(cites);

@@ -117,3 +117,12 @@ wb_store.invalidate_cache()
 def _cleanup_temp_test_env():
     yield
     shutil.rmtree(_TMP_ROOT, ignore_errors=True)
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limiter():
+    from app.auth.rate_limit import rate_limiter
+
+    rate_limiter.reset()
+    yield
+    rate_limiter.reset()

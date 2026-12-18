@@ -13,6 +13,7 @@ import re
 from dataclasses import dataclass, field
 
 from app.chat import composer, private_context
+from app.chat.citations import build_verified_citations
 from app.chat.private_query import PrivateIntent, extract_meeting_details, parse as parse_private
 from app.chat.router import Route, classify
 from app.guardrails import classify_greeting, is_off_topic
@@ -71,6 +72,7 @@ class ChatResponse:
     answer: str
     citations: list[dict] = field(default_factory=list)
     refused: bool = False
+    status: str = "answered"
 
 
 def handle_query(query: str, user: WorkbookUser | None, session_id: str = "default") -> ChatResponse:
@@ -86,6 +88,7 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
             route_type="refused",
             answer=templates.REFUSAL_MESSAGE,
             refused=True,
+            status="refused",
         )
 
     # ------------------------------------------------------------------
@@ -188,6 +191,7 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
                 route_type="refused",
                 answer="Please log in as a resident to view your account information or request a committee meeting.",
                 refused=True,
+                status="refused",
             )
 
         parsed = parse_private(query)
@@ -236,17 +240,21 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
                 route_type="refused",
                 answer="Please log in as a resident to combine your account data with society policies.",
                 refused=True,
+                status="refused",
             )
         summary = private_context.private_summary(user.flat_no)
         chunks = search.filter_relevant(search.search(query))
         add_audit_log(user.id, "query_private", f"chat hybrid: {query[:120]!r}")
         answer = composer.compose_hybrid(query, summary, chunks)
-        citations = [] if "could not find" in answer.lower() else _citations(chunks)
+        policy_missing = _is_insufficient_answer(answer, chunks)
+        resp_status = "partial" if policy_missing else "answered"
+        citations = build_verified_citations(chunks, status="insufficient_evidence" if policy_missing else "answered")
         return _with_meeting_reminder(
             ChatResponse(
                 route_type="hybrid",
                 answer=answer,
                 citations=citations,
+                status=resp_status,
             ),
             remind_pending_meeting,
         )
@@ -261,6 +269,7 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
                 route_type="public",
                 answer=templates.MISSING_DOCUMENT_MESSAGE,
                 citations=[],
+                status="insufficient_evidence",
             ),
             remind_pending_meeting,
         )
@@ -278,14 +287,27 @@ def handle_query(query: str, user: WorkbookUser | None, session_id: str = "defau
 
     add_audit_log(user.id if user else None, "query_public", f"chat public: {query[:120]!r}")
     answer = composer.compose_public(query, chunks, allow_broad_summary=is_latest)
-    citations = [] if "could not find" in answer.lower() else _citations(chunks)
+    resp_status = "insufficient_evidence" if _is_insufficient_answer(answer, chunks) else "answered"
+    citations = build_verified_citations(chunks, status=resp_status)
     return _with_meeting_reminder(
         ChatResponse(
             route_type="public",
             answer=answer,
             citations=citations,
+            status=resp_status,
         ),
         remind_pending_meeting,
+    )
+
+
+def _is_insufficient_answer(answer: str, chunks) -> bool:
+    if not chunks:
+        return True
+    low = answer.strip().lower()
+    return (
+        answer == templates.MISSING_DOCUMENT_MESSAGE
+        or low.startswith("i could not find that in the society documents")
+        or "society rule: i could not find" in low
     )
 
 
@@ -293,16 +315,3 @@ def _with_meeting_reminder(resp: ChatResponse, remind: bool) -> ChatResponse:
     if remind and not resp.refused:
         resp.answer = resp.answer + _RESUME_REMINDER
     return resp
-
-
-def _citations(chunks) -> list[dict]:
-    seen: dict[int, dict] = {}
-    for c in chunks:
-        if c.document_id not in seen:
-            seen[c.document_id] = {
-                "document_id": c.document_id,
-                "title": c.title,
-                "document_type": c.document_type,
-                "issue_date": c.issue_date,
-            }
-    return list(seen.values())

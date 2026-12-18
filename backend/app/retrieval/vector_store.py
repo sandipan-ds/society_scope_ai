@@ -28,14 +28,22 @@ def _get_ef():
     return _ef
 
 
+def _new_client():
+    import chromadb
+    from chromadb.config import Settings as ChromaSettings
+
+    settings = get_settings()
+    settings.chroma_path.mkdir(parents=True, exist_ok=True)
+    return chromadb.PersistentClient(
+        path=str(settings.chroma_path),
+        settings=ChromaSettings(anonymized_telemetry=False),
+    )
+
+
 def _get_collection():
     global _client, _collection
     if _collection is None:
-        import chromadb
-
-        settings = get_settings()
-        settings.chroma_path.mkdir(parents=True, exist_ok=True)
-        _client = chromadb.PersistentClient(path=str(settings.chroma_path))
+        _client = _new_client()
         _collection = _client.get_or_create_collection(
             name=COLLECTION_NAME,
             metadata={"hnsw:space": "cosine"},
@@ -44,19 +52,31 @@ def _get_collection():
     return _collection
 
 
+_store_version = 0
+
+
+def store_version() -> int:
+    """Monotonic counter bumped on any Chroma mutation (invalidates BM25 cache)."""
+    return _store_version
+
+
 def add_chunks(
     chunk_ids: list[str],
     texts: list[str],
     metadatas: list[dict[str, Any]],
 ) -> None:
     """Embed and store chunks."""
+    global _store_version
     collection = _get_collection()
     collection.add(ids=chunk_ids, documents=texts, metadatas=metadatas)
+    _store_version += 1
 
 
 def delete_document_chunks(document_id: int) -> None:
+    global _store_version
     collection = _get_collection()
     collection.delete(where={"document_id": document_id})
+    _store_version += 1
 
 
 def count_chunks() -> int:
@@ -65,17 +85,15 @@ def count_chunks() -> int:
 
 def reset_store() -> None:
     """Drop and recreate the collection (used by re-ingestion scripts)."""
-    global _collection
-    import chromadb
-
-    settings = get_settings()
-    client = chromadb.PersistentClient(path=str(settings.chroma_path))
+    global _client, _collection, _store_version
+    _client = _new_client()
     try:
-        client.delete_collection(COLLECTION_NAME)
+        _client.delete_collection(COLLECTION_NAME)
     except Exception:  # NotFoundError on first creation, ValueError on older versions
         pass
-    _collection = client.get_or_create_collection(
+    _collection = _client.get_or_create_collection(
         name=COLLECTION_NAME,
         metadata={"hnsw:space": "cosine"},
         embedding_function=_get_ef(),
     )
+    _store_version += 1

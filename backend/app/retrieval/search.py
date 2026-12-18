@@ -1,11 +1,13 @@
 """Semantic and date-aware retrieval over the public document vector store."""
 from __future__ import annotations
 
+from collections import Counter
+from dataclasses import dataclass, field
+import math
 import re
-from dataclasses import dataclass
 from typing import Any
 
-from app.retrieval.vector_store import _get_collection
+from app.retrieval.vector_store import _get_collection, store_version
 from app.statestore import list_documents
 
 # top_k=16: the Act is ~90% of the corpus, so tangential provisions crowd
@@ -33,39 +35,156 @@ class RetrievedChunk:
     title: str
     document_type: str
     issue_date: str
+    page_number: int | None = None
+    page_end: int | None = None
+    paragraph_start: int | None = None
+    paragraph_end: int | None = None
+    line_start: int | None = None
+    line_end: int | None = None
+    evidence_ids: list[str] = field(default_factory=list)
+
+
+def _opt_int(val: Any) -> int | None:
+    return int(val) if val is not None else None
+
+
+def _chunk_from_meta(
+    cid: str,
+    text: str,
+    meta: dict[str, Any],
+    distance: float,
+    default_doc_id: int = 0,
+) -> RetrievedChunk:
+    raw_evs = str(meta.get("evidence_ids", "")).strip()
+    ev_list = [e for e in raw_evs.split(",") if e] if raw_evs else []
+    return RetrievedChunk(
+        chunk_id=cid,
+        text=text,
+        distance=float(distance),
+        document_id=int(meta.get("document_id", default_doc_id)),
+        title=str(meta.get("title", "")),
+        document_type=str(meta.get("document_type", "")),
+        issue_date=str(meta.get("issue_date", "")),
+        page_number=_opt_int(meta.get("page_number")),
+        page_end=_opt_int(meta.get("page_end")),
+        paragraph_start=_opt_int(meta.get("paragraph_start")),
+        paragraph_end=_opt_int(meta.get("paragraph_end")),
+        line_start=_opt_int(meta.get("line_start")),
+        line_end=_opt_int(meta.get("line_end")),
+        evidence_ids=ev_list,
+    )
+
+
+class _BM25Index:
+    """Lightweight Okapi BM25 index over stored Chroma chunks (English + Devanagari tokens)."""
+
+    def __init__(self, doc_ids: list[str], texts: list[str]) -> None:
+        self.doc_ids = doc_ids
+        self.k1 = 1.5
+        self.b = 0.75
+        self.tf: list[Counter[str]] = []
+        self.doc_len: list[int] = []
+        df: Counter[str] = Counter()
+
+        for text in texts:
+            toks = _bm25_tokens(text)
+            c = Counter(toks)
+            self.tf.append(c)
+            self.doc_len.append(len(toks))
+            for tok in c:
+                df[tok] += 1
+
+        n_docs = len(texts) or 1
+        self.avg_dl = (sum(self.doc_len) / n_docs) or 1.0
+        self.idf = {
+            tok: math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0)
+            for tok, freq in df.items()
+        }
+
+    def rank(self, query: str) -> dict[str, int]:
+        q_toks = _bm25_tokens(query)
+        if not q_toks:
+            return {}
+        scores: list[tuple[float, str]] = []
+        for idx, cid in enumerate(self.doc_ids):
+            tf_doc = self.tf[idx]
+            dl = self.doc_len[idx]
+            score = 0.0
+            for t in q_toks:
+                f = tf_doc.get(t, 0)
+                if f == 0:
+                    continue
+                idf = self.idf.get(t, 0.0)
+                denom = f + self.k1 * (1.0 - self.b + self.b * (dl / self.avg_dl))
+                score += idf * ((f * (self.k1 + 1.0)) / denom)
+            if score > 0.0:
+                scores.append((score, cid))
+        scores.sort(reverse=True)
+        return {cid: rank_idx for rank_idx, (_, cid) in enumerate(scores)}
+
+
+_BM25_CACHE: tuple[int, int, _BM25Index] | None = None
+
+
+def _bm25_tokens(text: str) -> list[str]:
+    return re.findall(r"[^\W_]+", text.lower())
+
+
+def _get_bm25_index(collection) -> _BM25Index:
+    global _BM25_CACHE
+    ver = store_version()
+    cnt = collection.count()
+    if _BM25_CACHE is not None and _BM25_CACHE[0] == ver and _BM25_CACHE[1] == cnt:
+        return _BM25_CACHE[2]
+    res = collection.get(include=["documents"])
+    ids = res.get("ids") or []
+    docs = res.get("documents") or []
+    idx = _BM25Index(ids, docs)
+    _BM25_CACHE = (ver, cnt, idx)
+    return idx
 
 
 def search(query: str, top_k: int = DEFAULT_TOP_K) -> list[RetrievedChunk]:
-    """Return the top-k most similar public document chunks."""
+    """Return top-k public chunks ranked via Hybrid BM25 + dense cosine RRF."""
     collection = _get_collection()
-    if collection.count() == 0:
+    total = collection.count()
+    if total == 0:
         return []
 
+    candidate_k = min(max(top_k * 3, 48), total)
     result: dict[str, Any] = collection.query(
         query_texts=[query],
-        n_results=min(top_k, collection.count()),
+        n_results=candidate_k,
         include=["documents", "metadatas", "distances"],
     )
 
-    chunks: list[RetrievedChunk] = []
     ids = result.get("ids", [[]])[0]
     docs = result.get("documents", [[]])[0]
     metas = result.get("metadatas", [[]])[0]
     dists = result.get("distances", [[]])[0]
 
-    for cid, text, meta, dist in zip(ids, docs, metas, dists, strict=False):
-        chunks.append(
-            RetrievedChunk(
-                chunk_id=cid,
-                text=text,
-                distance=float(dist),
-                document_id=int(meta.get("document_id", 0)),
-                title=str(meta.get("title", "")),
-                document_type=str(meta.get("document_type", "")),
-                issue_date=str(meta.get("issue_date", "")),
-            )
-        )
-    return chunks
+    candidates = [
+        _chunk_from_meta(cid, text, meta, dist)
+        for cid, text, meta, dist in zip(ids, docs, metas, dists, strict=False)
+    ]
+    if not candidates:
+        return []
+
+    bm25_ranks = _get_bm25_index(collection).rank(query)
+    if bm25_ranks:
+        # Fuse dense cosine rank and BM25 lexical rank via Reciprocal Rank Fusion (k=60),
+        # while retaining exact Chroma cosine distance for threshold gating.
+        rrf_k = 60.0
+        scored: list[tuple[float, int, RetrievedChunk]] = []
+        for dense_rank, chunk in enumerate(candidates):
+            rrf = 1.0 / (rrf_k + dense_rank)
+            if chunk.chunk_id in bm25_ranks:
+                rrf += 1.0 / (rrf_k + bm25_ranks[chunk.chunk_id])
+            scored.append((rrf, -dense_rank, chunk))
+        scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        candidates = [c for _, _, c in scored]
+
+    return candidates[:top_k]
 
 
 def filter_relevant(chunks: list[RetrievedChunk]) -> list[RetrievedChunk]:
@@ -115,15 +234,7 @@ def _chunks_for_document(document_id: int, max_chunks: int = 6) -> list[Retrieve
         rows.append(
             (
                 int(meta.get("chunk_index", 0)),
-                RetrievedChunk(
-                    chunk_id=cid,
-                    text=text,
-                    distance=0.0,
-                    document_id=int(meta.get("document_id", document_id)),
-                    title=str(meta.get("title", "")),
-                    document_type=str(meta.get("document_type", "")),
-                    issue_date=str(meta.get("issue_date", "")),
-                ),
+                _chunk_from_meta(cid, text, meta, 0.0, default_doc_id=document_id),
             )
         )
     rows.sort(key=lambda item: item[0])

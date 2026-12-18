@@ -46,6 +46,10 @@ class SlotConflictError(ValueError):
     """Raised when a slot overlaps an existing meeting or busy calendar block."""
 
 
+class CalendarUnavailableError(RuntimeError):
+    """Raised when Google Calendar is enabled but freeBusy cannot be verified."""
+
+
 def _society_tz() -> tzinfo:
     tz_name = get_settings().society_timezone
     try:
@@ -248,7 +252,7 @@ def check_availability(
     for existing in list_meeting_requests():
         if existing.id == exclude_request_id:
             continue
-        if existing.status not in ("accepted", "modified"):
+        if existing.status not in ("accepted", "modified", "calendar_pending"):
             continue
         if not existing.scheduled_date or not existing.scheduled_time:
             continue
@@ -270,17 +274,16 @@ def check_availability(
     if is_google_calendar_configured():
         try:
             busy_list = _google_freebusy(start_dt, end_dt)
-            for b_start, b_end in busy_list:
-                if start_dt < b_end and end_dt > b_start:
-                    raise SlotConflictError(
-                        "The society Google Calendar is already busy during that slot. "
-                        "Please choose another office-hours slot."
-                    )
-        except SlotConflictError:
-            raise
-        except Exception:
-            # Do not fail hard on transient Google network outages; local checks still enforce safety.
-            pass
+        except Exception as exc:
+            raise CalendarUnavailableError(
+                "Could not verify society Google Calendar availability right now. Please retry shortly."
+            ) from exc
+        for b_start, b_end in busy_list:
+            if start_dt < b_end and end_dt > b_start:
+                raise SlotConflictError(
+                    "The society Google Calendar is already busy during that slot. "
+                    "Please choose another office-hours slot."
+                )
 
 
 def create_calendar_meeting(

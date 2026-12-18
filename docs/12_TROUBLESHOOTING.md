@@ -498,3 +498,20 @@ Not a code bug—the workbook data changed as intended by `fill_charges.py`. Kee
 - Added `backend/tests/conftest.py` isolating workbook (deterministic flats `101`/`104`), `data/app_state/` JSON files, uploads, and `LLM_ENABLED=false`, plus `@pytest.mark.live_llm` on `test_llm.py`.
 - Hardened `_load_verified_user()` (`dependencies.py`), dynamic `get_settings()` + `iss`/`aud` claims (`jwt.py`), `validate_runtime_security()` (`settings.py`), `_assert_public_safe()` (`llm.py`), upload signature/size/SHA-256 (`admin_routes.py`), atomic re-ingest order (`pipeline.py`), `/ready` + `X-Request-ID` logs (`main.py`), and `Decimal` rounding (`store.py`).
 - Verified **102/102** offline `pytest` passing (`-m "not live_llm"`, 1 deselected) and **0** Ruff errors.
+
+---
+
+## 2026-12-17 — Yellow hardening: slow ONNX re-embedding, silent Calendar fail-open, and provenance citations
+
+### Symptom & Root Cause
+
+1. Bulk re-embedding `doc 5` (Maharashtra Co-operative Societies Act, 387 chunks) exceeded 7–10 minutes on CPU because `onnx_ef.py` processed `batch_size=32` unsorted chunks, padding shorter 300-token chunks up to 1024 tokens in mixed batches.
+2. `check_availability()` swallowed Google Calendar `freeBusy` errors with `except Exception: pass`, allowing double-booking on API/token failure, and `accept_meeting_request()` lacked idempotency and marked `accepted` even when event creation failed.
+3. `extractor.py` flattened PDF pages into one string, dropping page/paragraph/line provenance.
+
+### Fix
+
+- Length-sorted batches (`batch_size=8`) in `backend/app/retrieval/onnx_ef.py` before restoring original order, cutting unnecessary padding overhead across `432` indexed chunks.
+- Raised `CalendarUnavailableError` (`503`) on `freeBusy` failure in `backend/app/notify/calendar.py`, added idempotent confirm + `calendar_pending` state in `backend/app/notify/meetings.py`, and added `SlidingWindowLimiter` (`backend/app/auth/rate_limit.py`) on `/auth/login`, `/chat/query`, and `/admin/documents/upload`.
+- Added per-page extraction (`extract_pages`), `evidence.py` + `scripts/build_evidence_registry.py` (`5,948` evidence lines exported to `data/evidence/evidence_registry.jsonl` and `document_evidence_registry.xlsx`), `citations.py`, Hybrid BM25 + dense RRF in `search.py`, and public-only Ragas evaluator (`evals/ragas_judge.py` + `scripts/compare_eval_runs.py`).
+- Verified **107/107** offline `pytest` passing, **0** Ruff errors, and `31/31` public eval (`1.0` citation validity & page provenance, `p95=156.0 ms`), `22/22` unauthorized, `10/10` hybrid.

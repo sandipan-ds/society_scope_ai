@@ -17,7 +17,7 @@ from app.api.me_schemas import (
     ProfileResponse,
 )
 from app.auth.dependencies import CurrentUser
-from app.notify.calendar import SlotConflictError
+from app.notify.calendar import CalendarUnavailableError, SlotConflictError
 from app.notify.meetings import submit_meeting_request
 from app.statestore import StateMeetingRequest, add_audit_log, list_meeting_requests
 from app.workbook import WorkbookUser
@@ -167,6 +167,8 @@ def create_my_meeting(
         )
     except SlotConflictError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except CalendarUnavailableError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
     return _meeting_out(req)

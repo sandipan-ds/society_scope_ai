@@ -12,8 +12,9 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, Upl
 from pydantic import BaseModel, Field
 
 from app.auth.dependencies import require_admin
+from app.auth.rate_limit import rate_limit
 from app.config.settings import get_settings
-from app.notify.calendar import SlotConflictError
+from app.notify.calendar import CalendarUnavailableError, SlotConflictError
 from app.notify.meetings import accept_meeting_request, reject_meeting_request
 from app.statestore import (
     StateDocument,
@@ -79,7 +80,12 @@ class AuditLogOut(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-@router.post("/documents/upload", response_model=DocumentOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/documents/upload",
+    response_model=DocumentOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit("upload"))],
+)
 def upload_document(
     admin: WorkbookUser = AdminUser,
     file: UploadFile = File(...),
@@ -318,6 +324,8 @@ def accept_committee_meeting(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting request not found") from exc
     except SlotConflictError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except CalendarUnavailableError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
     return _admin_meeting_out(req)

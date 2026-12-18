@@ -129,7 +129,7 @@ def test_reingest_failure_preserves_existing_chunks():
 
         # Simulate extraction failing during re-ingestion: old chunks must remain intact.
         retry_job = create_ingestion_job(doc_id)
-        with patch("app.ingestion.pipeline.extract_text", side_effect=RuntimeError("corrupt PDF")):
+        with patch("app.ingestion.pipeline.extract_pages", side_effect=RuntimeError("corrupt PDF")):
             finished = process_job(retry_job)
         assert finished.status == "failed"
         assert vector_store.count_chunks() == after_first

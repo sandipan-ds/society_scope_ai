@@ -12,7 +12,7 @@ from __future__ import annotations
 from app.api import me_service
 from app.chat.private_query import PrivateIntent, parse
 from app.notify import send_email, send_sms
-from app.notify.calendar import OfficeHoursError, SlotConflictError
+from app.notify.calendar import CalendarUnavailableError, OfficeHoursError, SlotConflictError
 from app.notify.meetings import submit_meeting_request
 from app.statestore import list_meeting_requests
 from app.workbook import (
@@ -113,6 +113,8 @@ def create_chat_meeting_request(
             preferred_date=preferred_date,
             preferred_time=preferred_time,
         )
+    except CalendarUnavailableError as exc:
+        return f"Flat {user.flat_no}: {exc}"
     except (OfficeHoursError, SlotConflictError, ValueError) as exc:
         return (
             f"Flat {user.flat_no}: could not submit that preferred slot — {exc} "

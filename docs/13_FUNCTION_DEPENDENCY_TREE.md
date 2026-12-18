@@ -49,7 +49,7 @@ get_user_by_email()  (backend/app/workbook/store.py)
 
 ### `POST /auth/login` & `GET /auth/me`
 ```text
-login()  (backend/app/auth/routes.py)
+login()  (backend/app/auth/routes.py)  [Depends(rate_limit("login")) → SlidingWindowLimiter]
   ├──→ get_user_by_email()  (backend/app/workbook/store.py)  [leaf: Excel / users.json]
   ├──→ verify_password()  (backend/app/auth/passwords.py)
   │         ├──→ _truncate()  (backend/app/auth/passwords.py)
@@ -71,9 +71,9 @@ me()  (backend/app/auth/routes.py)
 Single conversational entry point: `chat_query() (backend/app/api/chat_routes.py)` calls `handle_query() (backend/app/chat/orchestrator.py)`, which enforces routing and guardrails **deterministically before any LLM call**.
 
 ```text
-chat_query()  (backend/app/api/chat_routes.py)
+chat_query()  (backend/app/api/chat_routes.py)  [Depends(rate_limit("chat")) → SlidingWindowLimiter]
         ↓  (auth optional via get_optional_user() in dependencies.py)
-handle_query()  (backend/app/chat/orchestrator.py)
+handle_query()  (backend/app/chat/orchestrator.py)  [returns status: answered | partial | insufficient_evidence | refused]
         │
         ├── 1. Route Classification (runs first)
         │         ↓
@@ -115,7 +115,7 @@ handle_query()  (backend/app/chat/orchestrator.py)
         │         ├──→ private_summary()  (backend/app/chat/private_context.py)  [leaf: workbook/store.py]
         │         ├──→ search() → filter_relevant()  (backend/app/retrieval/search.py)  [see RAG Retrieval subtree]
         │         ├──→ compose_hybrid() → _extract_relevant_sentences()  (backend/app/chat/composer.py)
-        │         └──→ _citations()  (orchestrator.py) + add_audit_log()  (statestore.py)
+        │         └──→ _is_insufficient_answer() → build_verified_citations()  (chat/citations.py) + add_audit_log()  (statestore.py)
         │
         ├── 6. Off-Topic Guardrail
         │         ↓
@@ -127,22 +127,20 @@ handle_query()  (backend/app/chat/orchestrator.py)
                   ├──→ (if latest/named) get_latest_documents_chunks()  (backend/app/retrieval/search.py)
                   │         ├──→ list_documents()  (backend/app/statestore.py)  [leaf: documents.json]
                   │         └──→ _chunks_for_document() → _get_collection()  (backend/app/retrieval/vector_store.py)
-                  ├──→ (else) search() → filter_relevant()  (backend/app/retrieval/search.py)
-                  │         ↓
-                  │    _get_collection()  (backend/app/retrieval/vector_store.py)
-                  │         ↓
-                  │    _get_ef() → bge_m3_ef()  (backend/app/retrieval/onnx_ef.py)
-                  │         ↓
-                  │    OnnxSentenceEF.__call__() → _load() → _embed_batch()  (backend/app/retrieval/onnx_ef.py)  [leaf: ONNX BGE-M3 + ChromaDB]
-                  └──→ compose_public()  (backend/app/chat/composer.py)
-                            ├──→ _extract_relevant_sentences()  (backend/app/chat/composer.py)
-                            ├──→ is_configured()  (backend/app/chat/llm.py)
-                            └──→ _compose_public_llm()  (backend/app/chat/composer.py)
-                                      ↓
-                                 chat_completion_chain()  (backend/app/chat/llm.py)
-                                      ├──→ _assert_public_safe()  (backend/app/chat/llm.py)  [blocks canary/secret/private-ledger leaks]
-                                      ├──→ _chain_steps() → _openrouter_steps() / _nim_steps()  (llm.py)
-                                      └──→ get_settings()  (config/settings.py)  [leaf: httpx OpenRouter/NIM/Ollama]
+                  ├──→ (else) search() → filter_relevant()  (backend/app/retrieval/search.py)  [Hybrid BM25 + dense RRF]
+                  │         ├──→ _get_collection() → _new_client()  (backend/app/retrieval/vector_store.py, telemetry disabled)
+                  │         ├──→ _get_bm25_index() → _BM25Index.rank()  (search.py)
+                  │         └──→ _get_ef() → bge_m3_ef() → OnnxSentenceEF.__call__()  (onnx_ef.py, length-sorted batches)  [leaf: ONNX BGE-M3 + ChromaDB]
+                  ├──→ compose_public()  (backend/app/chat/composer.py)
+                  │         ├──→ _extract_relevant_sentences()  (backend/app/chat/composer.py)
+                  │         ├──→ is_configured()  (backend/app/chat/llm.py)
+                  │         └──→ _compose_public_llm() → _chunk_context_header()  (backend/app/chat/composer.py)
+                  │                   ↓
+                  │              chat_completion_chain()  (backend/app/chat/llm.py)
+                  │                   ├──→ _assert_public_safe()  (backend/app/chat/llm.py)  [blocks canary/secret/private-ledger leaks]
+                  │                   ├──→ _chain_steps() → _openrouter_steps() / _nim_steps()  (llm.py)
+                  │                   └──→ get_settings()  (config/settings.py)  [leaf: httpx OpenRouter/NIM/Ollama]
+                  └──→ _is_insufficient_answer() → build_verified_citations()  (chat/citations.py)  [page/para/line/evidence_ids/excerpt]
 ```
 
 ---
@@ -186,10 +184,10 @@ submit_meeting_request()  (backend/app/notify/meetings.py)
         │         ├──→ _parse_time_str()
         │         └──→ _format_time_label()
         ├──→ validate_office_hours()  (backend/app/notify/calendar.py)  [raises OfficeHoursError]
-        ├──→ check_availability()  (backend/app/notify/calendar.py)  [raises SlotConflictError]
-        │         ├──→ list_meeting_requests()  (backend/app/statestore.py)  [leaf: local overlap check]
+        ├──→ check_availability()  (backend/app/notify/calendar.py)  [raises SlotConflictError or CalendarUnavailableError]
+        │         ├──→ list_meeting_requests()  (backend/app/statestore.py)  [checks accepted, modified, calendar_pending]
         │         ├──→ is_google_calendar_configured()  (calendar.py → settings.py)
-        │         └──→ _google_freebusy()  (backend/app/notify/calendar.py)
+        │         └──→ _google_freebusy()  (backend/app/notify/calendar.py)  [fail-closed 503 on Calendar API failure]
         │                   └──→ _get_access_token() → _read_client_credentials()  [leaf: Google OAuth + freeBusy API]
         ├──→ create_meeting_request()  (backend/app/statestore.py)  [leaf: meeting_requests.json]
         ├──→ list_users() → send_email()  (backend/app/notify/service.py)  [leaf: notify admins]
@@ -241,9 +239,9 @@ trigger_ingestion()  (backend/app/api/admin_routes.py)
   │         └──→ process_job()  (backend/app/ingestion/pipeline.py)
   │                   ├──→ update_ingestion_job() / get_document() / add_audit_log()  (statestore.py)
   │                   ├──→ _resolve_file() → get_settings()  (pipeline.py → settings.py)
-  │                   ├──→ extract_text() → _extract_pdf() / _extract_text_file()  (ingestion/extractor.py)
-  │                   ├──→ clean_text()  (ingestion/extractor.py)
-  │                   ├──→ chunk_text() → _split_sections() / _pack_section() → _split_long_paragraph() / _overlap_tail()  (ingestion/chunker.py)
+  │                   ├──→ extract_pages() → _extract_pdf_pages() / _extract_text_file()  (ingestion/extractor.py)
+  │                   ├──→ build_evidence_units() → _split_page_paragraphs() / _split_paragraph_sentences()  (ingestion/evidence.py)
+  │                   ├──→ chunk_with_provenance() → _group_paragraphs() / _split_long_paragraph() / _overlap_tail()  (evidence.py + chunker.py)
   │                   ├──→ delete_document_chunks()  (retrieval/vector_store.py)  [runs only after extract+chunk succeed]
   │                   └──→ add_chunks() → _get_collection() → OnnxSentenceEF.__call__()  (vector_store.py → onnx_ef.py)  [leaf: ChromaDB]
   └──→ add_audit_log()  (backend/app/statestore.py)  [leaf]
@@ -324,9 +322,16 @@ main()  (scripts/setup_google_calendar.py) [one-time PKCE Google OAuth setup]
   ├──→ _pkce_pair()  (scripts/setup_google_calendar.py)
   └──→ CallbackHandler.do_GET()            [writes data/app_state/google_calendar_token.json]
 
-main()  (scripts/run_eval.py)              [end-to-end accuracy, latency & scorecard benchmark]
-        ↓
-run_case() → token_for() → _write_reports() [calls live HTTP /auth/login & /chat/query]
+main()  (scripts/build_evidence_registry.py) [exports canonical JSONL + Excel evidence workbook]
+  ├──→ extract_pages()  (backend/app/ingestion/extractor.py)
+  ├──→ build_evidence_units() → chunk_with_provenance()  (backend/app/ingestion/evidence.py)
+  └──→ save_evidence_jsonl() / export_evidence_workbook()  [writes data/evidence/document_evidence_registry.xlsx]
+
+main()  (scripts/run_eval.py)              [end-to-end accuracy, latency, citation & Ragas benchmark]
+  ├──→ run_case() → token_for() → _write_reports() [calls live HTTP /auth/login & /chat/query]
+  └──→ score_citation_quality() / run_public_ragas_suite() → judge_public_case()  (evals/ragas_judge.py)
+
+main()  (scripts/compare_eval_runs.py)     [compares baseline vs candidate summary.json for regressions]
 
 main()  (scripts/download_model.py)        [fetches & SHA-256 verifies bge-m3-int8 ONNX + tokenizer to data/models/]
   └──→ _sha256()  (scripts/download_model.py)
@@ -374,3 +379,6 @@ main()  (scripts/generate_sample_docs.py)  [generates sample society PDFs]
 | `413` / `422` on admin upload | `upload_document()` (`admin_routes.py`) | File exceeds `max_upload_bytes` (10 MiB), lacks `%PDF-` signature, or has NUL bytes |
 | Public LLM answer falls back unexpectedly | `compose_public()` (`chat/composer.py`) | `_assert_public_safe()` (`chat/llm.py`) blocked canary/secret/private-ledger string or provider failed |
 | Model download/check fails | `main()` (`scripts/download_model.py`) | `_sha256()` detected corrupt/mismatched `model_int8.onnx` or `tokenizer.json` |
+| `429 Too Many Requests` on login/chat/upload | `rate_limit()` (`auth/rate_limit.py`) | `SlidingWindowLimiter.check()` (`RATE_LIMIT_*_PER_MIN` in `settings.py`) |
+| `503` or `calendar_pending` on meeting request/accept | `create_my_meeting()` / `accept_committee_meeting()` | `CalendarUnavailableError` in `check_availability()` (`notify/calendar.py`) or `create_calendar_meeting()` failure in `accept_meeting_request()` (`notify/meetings.py`) |
+| Missing page/line numbers in `citations[]` | `handle_query()` (`chat/orchestrator.py`) | Re-ingest corpus via `scripts/reembed_multilingual.py`, check `chunk_with_provenance()` (`ingestion/evidence.py`) and `build_verified_citations()` (`chat/citations.py`) |

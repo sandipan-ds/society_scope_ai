@@ -1,7 +1,7 @@
 [tool.ruff]
 target-version = "py312"
 line-length = 115
-src = ["app", "tests", "../scripts", ".."]
+src = ["app", "tests", "../scripts", "../evals", ".."]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B"]
